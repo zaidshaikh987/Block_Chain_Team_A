@@ -1,0 +1,2349 @@
+{
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/ledger/events": {
+      "get": {
+        "operationId": "LedgerController_listEvents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List immutable ledger entries visible to the caller",
+        "tags": [
+          "Ledger"
+        ]
+      }
+    },
+    "/api/v1/ledger/batches/{id}/verify": {
+      "get": {
+        "operationId": "LedgerController_verifyBatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainVerifyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Recompute SHA-256 hash chain for a batch and report integrity",
+        "tags": [
+          "Ledger"
+        ]
+      }
+    },
+    "/api/v1/ledger/batches/{id}/proof": {
+      "get": {
+        "operationId": "LedgerController_getBatchProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerkleProofResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Retrieve Merkle inclusion proof against the anchored root for a batch",
+        "tags": [
+          "Ledger"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Register a new supply chain organization (PENDING) and user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Authenticate and receive HTTP-only session cookies plus CSRF cookie",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "rt": []
+          }
+        ],
+        "summary": "Rotate refresh token and reissue access cookie",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Revoke current session family and clear cookies",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Revoke all refresh token sessions for the current user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Get authenticated user profile and organization status",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/change": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Change password for authenticated user and rotate session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/forgot": {
+      "post": {
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Request password reset email (rate-limited 3/h/email)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/reset": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Complete password reset using emailed token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/organizations/me": {
+      "get": {
+        "operationId": "OrganizationsController_getMyOrg",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Get the authenticated user organization profile",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      },
+      "patch": {
+        "operationId": "OrganizationsController_updateMyOrg",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMyOrgDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Update editable fields on the current organization",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations/directory": {
+      "get": {
+        "operationId": "OrganizationsController_directory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List approved organizations for transfer target selection",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations/audit-logs": {
+      "get": {
+        "operationId": "OrganizationsController_auditLogs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List security and administrative audit logs (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations/anchors": {
+      "get": {
+        "operationId": "OrganizationsController_anchors",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List blockchain anchor records (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations/users/{id}/role": {
+      "patch": {
+        "operationId": "OrganizationsController_updateUserRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Update a user role (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations/users/{id}/active": {
+      "patch": {
+        "operationId": "OrganizationsController_updateUserActive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserActiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Activate or deactivate a user account (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations": {
+      "get": {
+        "operationId": "OrganizationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List all organizations (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations/{id}": {
+      "get": {
+        "operationId": "OrganizationsController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Get organization details and member users (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/organizations/{id}/status": {
+      "patch": {
+        "operationId": "OrganizationsController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrgStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Approve, suspend, or update organization status (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
+    "/api/v1/products": {
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Register a new product (MANUFACTURER)",
+        "tags": [
+          "Products"
+        ]
+      },
+      "get": {
+        "operationId": "ProductsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List products visible to the authenticated organization",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Get product details by ID",
+        "tags": [
+          "Products"
+        ]
+      },
+      "patch": {
+        "operationId": "ProductsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Update product metadata (owning MANUFACTURER or ADMIN)",
+        "tags": [
+          "Products"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductsController_softDelete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Soft-delete a product (owning MANUFACTURER or ADMIN)",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/products/{id}/image": {
+      "post": {
+        "operationId": "ProductsController_uploadImage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Upload product image (PNG, JPEG, or WebP, max 5 MB)",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/batches": {
+      "post": {
+        "operationId": "BatchesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Create a batch with genesis ledger event and active QR token",
+        "tags": [
+          "Batches"
+        ]
+      },
+      "get": {
+        "operationId": "BatchesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List batches visible to the caller",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{id}": {
+      "get": {
+        "operationId": "BatchesController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Get batch details",
+        "tags": [
+          "Batches"
+        ]
+      },
+      "patch": {
+        "operationId": "BatchesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Update batch dates/quantity prior to any custody transfer",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{id}/history": {
+      "get": {
+        "operationId": "BatchesController_getHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Get complete ordered custody event history for a batch",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{id}/qr.png": {
+      "get": {
+        "operationId": "BatchesController_getQrPng",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG binary stream"
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Render active batch QR code as PNG (ECC level M)",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{id}/qr.svg": {
+      "get": {
+        "operationId": "BatchesController_getQrSvg",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG markup"
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Render active batch QR code as SVG (ECC level M)",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{id}/qr/rotate": {
+      "post": {
+        "operationId": "BatchesController_rotateQr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Mark current QR token ROTATED and issue a fresh ACTIVE token",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{id}/qr/revoke": {
+      "post": {
+        "operationId": "BatchesController_revokeQr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Revoke all ACTIVE QR tokens for a batch",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/batches/{id}/proof": {
+      "get": {
+        "operationId": "BatchesController_getProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerkleProofResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Get Merkle inclusion proof for the batch",
+        "tags": [
+          "Batches"
+        ]
+      }
+    },
+    "/api/v1/custody/transfers": {
+      "post": {
+        "operationId": "CustodyController_initiateTransfer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitiateTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Initiate a custody transfer to an eligible approved organization",
+        "tags": [
+          "Custody"
+        ]
+      },
+      "get": {
+        "operationId": "CustodyController_listTransfers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List custody transfers (use ?incoming=true for inbound queue)",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/custody/transfers/{id}/accept": {
+      "post": {
+        "operationId": "CustodyController_acceptTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Accept a pending transfer (live expiry check enforced)",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/custody/transfers/{id}/reject": {
+      "post": {
+        "operationId": "CustodyController_rejectTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Reject a pending transfer as the target organization",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/custody/transfers/{id}/cancel": {
+      "post": {
+        "operationId": "CustodyController_cancelTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Cancel a pending transfer as the initiating organization",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/custody/batches/{id}/sell": {
+      "post": {
+        "operationId": "CustodyController_sellBatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Mark an active retailer-held batch as SOLD to CUSTOMER",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/custody/batches/{id}/recall": {
+      "post": {
+        "operationId": "CustodyController_recallBatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecallBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Recall a non-terminal batch and revoke all active QR tokens (ADMIN)",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/custody/batches/{id}/events": {
+      "post": {
+        "operationId": "CustodyController_recordMilestoneEvent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilestoneEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "Record a stage milestone event (SHIPPED, RECEIVED, STORED, LISTED_FOR_SALE)",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/custody/events": {
+      "get": {
+        "operationId": "CustodyController_listEvents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List custody events visible to the caller",
+        "tags": [
+          "Custody"
+        ]
+      }
+    },
+    "/api/v1/public/verify/{payload}": {
+      "get": {
+        "operationId": "PublicController_verify",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicVerificationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify a signed QR payload publicly (always returns 200 with authentic flag)",
+        "tags": [
+          "Public Verification"
+        ]
+      }
+    },
+    "/api/v1/public/health": {
+      "get": {
+        "operationId": "PublicController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Public verification service health indicator",
+        "tags": [
+          "Public Verification"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_liveness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Process is alive"
+          }
+        },
+        "summary": "Liveness probe",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_readiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Service is ready"
+          },
+          "503": {
+            "description": "Service dependency unavailable"
+          }
+        },
+        "summary": "Readiness probe checking PostgreSQL connectivity",
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Supply Chain Tracking System API",
+    "description": "REST API v1 for Team E Blockchain-Based Supply Chain Tracking System (SRS v1.0 XMEGA). Uses HTTP-only SameSite=Lax cookies (`at`, `rt`) and double-submit CSRF (`csrf` cookie + `X-CSRF-Token` header).",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "rt",
+        "description": "7-day rotating refresh cookie scoped to /api/v1/auth (HTTP-only, SameSite=Lax)"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "Double-submit CSRF header matching the `csrf` cookie on non-public writes"
+      },
+      "idempotency": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Idempotency-Key",
+        "description": "Optional 24-hour idempotency replay key for mutating endpoints"
+      }
+    },
+    "schemas": {
+      "ChainVerifyResponseDto": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "checkedEvents": {
+            "type": "number"
+          },
+          "brokenAtSeq": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid",
+          "checkedEvents"
+        ]
+      },
+      "MerkleProofResponseDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string"
+          },
+          "anchored": {
+            "type": "boolean"
+          },
+          "anchorId": {
+            "type": "object",
+            "nullable": true
+          },
+          "eventId": {
+            "type": "object",
+            "nullable": true
+          },
+          "seq": {
+            "type": "object",
+            "nullable": true
+          },
+          "payloadHash": {
+            "type": "object",
+            "nullable": true
+          },
+          "leafHash": {
+            "type": "object",
+            "nullable": true
+          },
+          "leafIndex": {
+            "type": "object",
+            "nullable": true
+          },
+          "merkleRoot": {
+            "type": "object",
+            "nullable": true
+          },
+          "proof": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verifiedLocally": {
+            "type": "boolean"
+          },
+          "txHash": {
+            "type": "object",
+            "nullable": true
+          },
+          "blockNumber": {
+            "type": "object",
+            "nullable": true
+          },
+          "chainId": {
+            "type": "object",
+            "nullable": true
+          },
+          "contractAddr": {
+            "type": "object",
+            "nullable": true
+          },
+          "polygonScanUrl": {
+            "type": "object",
+            "nullable": true
+          },
+          "anchoredAt": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "batchId",
+          "anchored",
+          "proof",
+          "verifiedLocally"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ops@acme-pharma.example"
+          },
+          "password": {
+            "type": "string",
+            "example": "Str0ng!Pass#2026",
+            "minLength": 12
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Asha Mehta"
+          },
+          "organizationName": {
+            "type": "string",
+            "example": "Acme Pharma Labs"
+          },
+          "organizationType": {
+            "type": "string",
+            "enum": [
+              "MANUFACTURER",
+              "DISTRIBUTOR",
+              "WAREHOUSE",
+              "RETAILER"
+            ],
+            "example": "MANUFACTURER"
+          },
+          "organizationEmail": {
+            "type": "string",
+            "example": "contact@acme-pharma.example"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+91-22-5555-0100"
+          },
+          "address": {
+            "type": "string",
+            "example": "Plot 14, MIDC Industrial Estate, Mumbai"
+          },
+          "country": {
+            "type": "string",
+            "example": "IN"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "fullName",
+          "organizationName",
+          "organizationType"
+        ]
+      },
+      "AuthUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "MANUFACTURER",
+              "DISTRIBUTOR",
+              "WAREHOUSE",
+              "RETAILER",
+              "ADMIN"
+            ]
+          },
+          "organizationId": {
+            "type": "object",
+            "nullable": true
+          },
+          "organization": {
+            "type": "object",
+            "nullable": true
+          },
+          "csrfToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "role",
+          "csrfToken"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "manufacturer@supplychain.local"
+          },
+          "password": {
+            "type": "string",
+            "example": "Str0ng!Pass#2026"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "example": "Str0ng!Pass#2026"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "N3w!Str0ngPass#2027",
+            "minLength": 12
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "manufacturer@supplychain.local"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "opaque-reset-token-from-email"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "R3set!Str0ngPass#2027",
+            "minLength": 12
+          }
+        },
+        "required": [
+          "token",
+          "newPassword"
+        ]
+      },
+      "OrganizationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MANUFACTURER",
+              "DISTRIBUTOR",
+              "WAREHOUSE",
+              "RETAILER"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "SUSPENDED"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "object",
+            "nullable": true
+          },
+          "address": {
+            "type": "object",
+            "nullable": true
+          },
+          "country": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "status",
+          "email"
+        ]
+      },
+      "UpdateMyOrgDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Acme Pharma Labs Pvt Ltd"
+          },
+          "phone": {
+            "type": "object",
+            "example": "+91-22-5555-0199",
+            "nullable": true
+          },
+          "address": {
+            "type": "object",
+            "example": "Plot 14, MIDC, Mumbai",
+            "nullable": true
+          },
+          "country": {
+            "type": "object",
+            "example": "IN",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateUserRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "MANUFACTURER",
+              "DISTRIBUTOR",
+              "WAREHOUSE",
+              "RETAILER",
+              "ADMIN"
+            ],
+            "example": "WAREHOUSE"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "UpdateUserActiveDto": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "isActive"
+        ]
+      },
+      "UpdateOrgStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "SUSPENDED"
+            ],
+            "example": "APPROVED"
+          },
+          "reason": {
+            "type": "string",
+            "example": "KYB documents verified"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "string",
+            "example": "PRD-A1B2C3D4",
+            "pattern": "^PRD-[A-Z0-9]{8}$"
+          },
+          "name": {
+            "type": "string",
+            "example": "Paracetamol 500mg Tablets"
+          },
+          "brand": {
+            "type": "object",
+            "example": "AcmeRelief",
+            "nullable": true
+          },
+          "description": {
+            "type": "object",
+            "example": "Blister pack of 10 tablets",
+            "nullable": true
+          },
+          "category": {
+            "type": "object",
+            "example": "Pharmaceuticals",
+            "nullable": true
+          },
+          "sku": {
+            "type": "object",
+            "example": "ACME-PARA-500",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productCode": {
+            "type": "string",
+            "example": "PRD-A1B2C3D4"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "object",
+            "nullable": true
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "category": {
+            "type": "object",
+            "nullable": true
+          },
+          "sku": {
+            "type": "object",
+            "nullable": true
+          },
+          "imageKey": {
+            "type": "object",
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "object",
+            "nullable": true
+          },
+          "manufacturerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productCode",
+          "name",
+          "manufacturerId"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Paracetamol 500mg Film-Coated"
+          },
+          "brand": {
+            "type": "object",
+            "nullable": true
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "category": {
+            "type": "object",
+            "nullable": true
+          },
+          "sku": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "CreateBatchDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "example": "BATCH-2026-001"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1000,
+            "minimum": 1
+          },
+          "manufacturingDate": {
+            "type": "string",
+            "example": "2026-01-15T00:00:00.000Z"
+          },
+          "expiryDate": {
+            "type": "string",
+            "example": "2028-01-15T00:00:00.000Z"
+          },
+          "locationText": {
+            "type": "string",
+            "example": "Plant A, Pune"
+          }
+        },
+        "required": [
+          "productId",
+          "batchNumber",
+          "quantity",
+          "manufacturingDate",
+          "expiryDate"
+        ]
+      },
+      "BatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "batchNumber": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "manufacturingDate": {
+            "type": "string"
+          },
+          "expiryDate": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "IN_TRANSIT",
+              "SOLD",
+              "RECALLED"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "example": "AT_MANUFACTURER"
+          },
+          "currentHolderId": {
+            "type": "string"
+          },
+          "recallReason": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "batchNumber",
+          "productId",
+          "quantity",
+          "manufacturingDate",
+          "expiryDate",
+          "status",
+          "stage",
+          "currentHolderId"
+        ]
+      },
+      "UpdateBatchDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "example": 1200,
+            "minimum": 1
+          },
+          "manufacturingDate": {
+            "type": "string",
+            "example": "2026-01-15T00:00:00.000Z"
+          },
+          "expiryDate": {
+            "type": "string",
+            "example": "2028-06-15T00:00:00.000Z"
+          }
+        }
+      },
+      "InitiateTransferDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toOrgId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "example": "Dispatched via refrigerated van #12"
+          },
+          "locationText": {
+            "type": "string",
+            "example": "Pune Hub"
+          },
+          "latitude": {
+            "type": "number",
+            "example": 18.5204
+          },
+          "longitude": {
+            "type": "number",
+            "example": 73.8567
+          }
+        },
+        "required": [
+          "batchId",
+          "toOrgId"
+        ]
+      },
+      "ResolveTransferDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "example": "Seal intact, temperature logged at 4C"
+          },
+          "locationText": {
+            "type": "string",
+            "example": "Mumbai Depot"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        }
+      },
+      "SellBatchDto": {
+        "type": "object",
+        "properties": {
+          "locationText": {
+            "type": "string",
+            "example": "CityCare Pharmacy, Bandra"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string",
+            "example": "Counter sale to end consumer"
+          }
+        }
+      },
+      "RecallBatchDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Quality deviation detected during stability testing"
+          },
+          "locationText": {
+            "type": "string",
+            "example": "Regulatory QA Desk"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "MilestoneEventDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "SHIPPED",
+              "RECEIVED",
+              "STORED",
+              "LISTED_FOR_SALE"
+            ]
+          },
+          "locationText": {
+            "type": "string",
+            "example": "Cold room B2"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PublicVerificationDto": {
+        "type": "object",
+        "properties": {
+          "authentic": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN_TOKEN",
+              "BAD_SIGNATURE",
+              "EXPIRED",
+              "REVOKED",
+              "RECALLED",
+              "BAD_VERSION"
+            ],
+            "nullable": true
+          },
+          "product": {
+            "type": "object",
+            "nullable": true
+          },
+          "batch": {
+            "type": "object",
+            "nullable": true
+          },
+          "manufacturer": {
+            "type": "object",
+            "nullable": true
+          },
+          "journey": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "anchored": {
+            "type": "object",
+            "nullable": true
+          },
+          "scans": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "authentic",
+          "journey",
+          "scans"
+        ]
+      }
+    }
+  }
+}
