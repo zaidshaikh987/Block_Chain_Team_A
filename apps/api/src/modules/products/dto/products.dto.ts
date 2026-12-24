@@ -42,16 +42,16 @@ export class CreateProductDto {
   @ApiProperty({ example: 'Paracetamol 500mg Tablets' })
   name!: string;
 
-  @ApiPropertyOptional({ example: 'AcmeRelief', nullable: true })
+  @ApiPropertyOptional({ type: String, example: 'ApexRelief', nullable: true })
   brand?: string | null;
 
-  @ApiPropertyOptional({ example: 'Blister pack of 10 tablets', nullable: true })
+  @ApiPropertyOptional({ type: String, example: 'Blister pack of 10 tablets', nullable: true })
   description?: string | null;
 
-  @ApiPropertyOptional({ example: 'Pharmaceuticals', nullable: true })
+  @ApiPropertyOptional({ type: String, example: 'Pharmaceuticals', nullable: true })
   category?: string | null;
 
-  @ApiPropertyOptional({ example: 'ACME-PARA-500', nullable: true })
+  @ApiPropertyOptional({ type: String, example: 'APEX-PARA-500', nullable: true })
   sku?: string | null;
 }
 
@@ -59,47 +59,51 @@ export class UpdateProductDto {
   @ApiPropertyOptional({ example: 'Paracetamol 500mg Film-Coated' })
   name?: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'ApexRelief' })
   brand?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Updated pack description' })
   description?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Pharmaceuticals' })
   category?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'APEX-PARA-500' })
   sku?: string | null;
 }
 
 export class ProductResponseDto {
-  @ApiProperty()
+  @ApiProperty({ example: '33333333-3333-4333-8333-333333333301' })
   id!: string;
 
-  @ApiProperty({ example: 'PRD-A1B2C3D4' })
+  @ApiProperty({ example: 'PRD-APEX0001' })
   productCode!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Paracetamol 500mg Tablets' })
   name!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'ApexRelief' })
   brand!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'GMP-certified analgesic blister pack (10x10 tablets).',
+  })
   description!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Pharmaceuticals' })
   category!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'APEX-PARA-500' })
   sku!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: null })
   imageKey!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: null })
   imageUrl!: string | null;
 
-  @ApiProperty()
+  @ApiProperty({ example: '11111111-1111-4111-8111-111111111101' })
   manufacturerId!: string;
 }

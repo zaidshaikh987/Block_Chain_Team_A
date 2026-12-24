@@ -1,11 +1,20 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Res } from '@nestjs/common';
-import { ApiBody, ApiCookieAuth, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Role } from '@prisma/client';
+import {
+  ApiBody,
+  ApiCookieAuth,
+  ApiOperation,
+  ApiProduces,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { BatchStatus, Role } from '@prisma/client';
 import { Response } from 'express';
 import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthenticatedUser } from '../../common/types/auth-user';
 import { uuidParamSchema } from '../../common/utils/pagination';
+import { API_EXAMPLES } from '../../common/swagger/examples';
 import { MerkleProofResponseDto } from '../ledger/dto/ledger.dto';
 import { BatchesService } from './batches.service';
 import {
@@ -30,7 +39,7 @@ export class BatchesController {
   @Post()
   @ApiOperation({ summary: 'Create a batch with genesis ledger event and active QR token' })
   @ApiBody({ type: CreateBatchDto })
-  @ApiResponse({ status: 201, type: BatchResponseDto })
+  @ApiResponse({ status: 201, type: BatchResponseDto, schema: { example: API_EXAMPLES.batchCreated } })
   create(
     @Body(new ZodValidationPipe(createBatchSchema)) body: CreateBatchInput,
     @CurrentUser() user: AuthenticatedUser,
@@ -40,7 +49,16 @@ export class BatchesController {
 
   @Get()
   @ApiOperation({ summary: 'List batches visible to the caller' })
-  @ApiResponse({ status: 200 })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 20 })
+  @ApiQuery({ name: 'sort', required: false, type: String, example: '-createdAt' })
+  @ApiQuery({ name: 'status', required: false, enum: BatchStatus })
+  @ApiQuery({ name: 'productId', required: false, type: String })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiResponse({
+    status: 200,
+    schema: { example: { data: [API_EXAMPLES.batchDetail], meta: API_EXAMPLES.paginationMeta } },
+  })
   list(
     @Query(new ZodValidationPipe(listBatchesQuerySchema)) query: ListBatchesQuery,
     @CurrentUser() user: AuthenticatedUser,
@@ -50,7 +68,7 @@ export class BatchesController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get batch details' })
-  @ApiResponse({ status: 200, type: BatchResponseDto })
+  @ApiResponse({ status: 200, type: BatchResponseDto, schema: { example: API_EXAMPLES.batchDetail } })
   getById(
     @Param('id', new ZodValidationPipe(uuidParamSchema)) id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -62,7 +80,7 @@ export class BatchesController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update batch dates/quantity prior to any custody transfer' })
   @ApiBody({ type: UpdateBatchDto })
-  @ApiResponse({ status: 200, type: BatchResponseDto })
+  @ApiResponse({ status: 200, type: BatchResponseDto, schema: { example: API_EXAMPLES.batchDetail } })
   update(
     @Param('id', new ZodValidationPipe(uuidParamSchema)) id: string,
     @Body(new ZodValidationPipe(updateBatchSchema)) body: UpdateBatchInput,
@@ -73,7 +91,7 @@ export class BatchesController {
 
   @Get(':id/history')
   @ApiOperation({ summary: 'Get complete ordered custody event history for a batch' })
-  @ApiResponse({ status: 200 })
+  @ApiResponse({ status: 200, schema: { example: API_EXAMPLES.batchHistory } })
   getHistory(
     @Param('id', new ZodValidationPipe(uuidParamSchema)) id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -115,7 +133,7 @@ export class BatchesController {
 
   @Post(':id/qr/rotate')
   @ApiOperation({ summary: 'Mark current QR token ROTATED and issue a fresh ACTIVE token' })
-  @ApiResponse({ status: 201 })
+  @ApiResponse({ status: 201, schema: { example: API_EXAMPLES.qrRotated } })
   rotateQr(
     @Param('id', new ZodValidationPipe(uuidParamSchema)) id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -125,7 +143,7 @@ export class BatchesController {
 
   @Post(':id/qr/revoke')
   @ApiOperation({ summary: 'Revoke all ACTIVE QR tokens for a batch' })
-  @ApiResponse({ status: 201 })
+  @ApiResponse({ status: 201, schema: { example: API_EXAMPLES.qrRevoked } })
   revokeQr(
     @Param('id', new ZodValidationPipe(uuidParamSchema)) id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -135,7 +153,7 @@ export class BatchesController {
 
   @Get(':id/proof')
   @ApiOperation({ summary: 'Get Merkle inclusion proof for the batch' })
-  @ApiResponse({ status: 200, type: MerkleProofResponseDto })
+  @ApiResponse({ status: 200, type: MerkleProofResponseDto, schema: { example: API_EXAMPLES.merkleProof } })
   getProof(
     @Param('id', new ZodValidationPipe(uuidParamSchema)) id: string,
     @CurrentUser() user: AuthenticatedUser,

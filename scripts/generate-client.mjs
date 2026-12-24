@@ -14,13 +14,11 @@ if (!existsSync(specPath)) {
 
 copyFileSync(specPath, resolve(contractsDir, 'openapi.json'));
 
-const binExt = process.platform === 'win32' ? '.cmd' : '';
-const openapiTsBin = resolve(rootDir, `node_modules/.bin/openapi-typescript${binExt}`);
+const openapiTsCli = resolve(rootDir, 'node_modules/openapi-typescript/bin/cli.js');
 
-execFileSync(openapiTsBin, ['apps/api/openapi.json', '-o', 'packages/contracts/openapi-types.ts'], {
+execFileSync(process.execPath, [openapiTsCli, specPath, '-o', typesOut], {
   cwd: rootDir,
   stdio: 'inherit',
-  shell: process.platform === 'win32',
 });
 
 const clientCode = `/* eslint-disable */

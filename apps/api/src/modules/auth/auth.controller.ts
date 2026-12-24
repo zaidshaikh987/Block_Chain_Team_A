@@ -13,6 +13,7 @@ import { AuthenticatedUser } from '../../common/types/auth-user';
 import { randomTokenBase64Url } from '../../common/utils/crypto';
 import { AppConfigService } from '../../config/app-config.service';
 import { AuthService, RequestMeta, SessionCookies } from './auth.service';
+import { API_EXAMPLES } from '../../common/swagger/examples';
 import {
   AuthUserResponseDto,
   ChangePasswordDto,
@@ -46,7 +47,7 @@ export class AuthController {
   @Post('register')
   @ApiOperation({ summary: 'Register a new supply chain organization (PENDING) and user' })
   @ApiBody({ type: RegisterDto })
-  @ApiResponse({ status: 201, type: AuthUserResponseDto })
+  @ApiResponse({ status: 201, type: AuthUserResponseDto, schema: { example: API_EXAMPLES.authUser } })
   async register(
     @Body(new ZodValidationPipe(registerSchema)) body: RegisterInput,
     @Req() req: Request,
@@ -64,7 +65,7 @@ export class AuthController {
   @Post('login')
   @ApiOperation({ summary: 'Authenticate and receive HTTP-only session cookies plus CSRF cookie' })
   @ApiBody({ type: LoginDto })
-  @ApiResponse({ status: 200, type: AuthUserResponseDto })
+  @ApiResponse({ status: 200, type: AuthUserResponseDto, schema: { example: API_EXAMPLES.authUser } })
   async login(
     @Body(new ZodValidationPipe(loginSchema)) body: LoginInput,
     @Req() req: Request,
@@ -80,7 +81,7 @@ export class AuthController {
   @Post('refresh')
   @ApiOperation({ summary: 'Rotate refresh token and reissue access cookie' })
   @ApiCookieAuth('rt')
-  @ApiResponse({ status: 200, type: AuthUserResponseDto })
+  @ApiResponse({ status: 200, type: AuthUserResponseDto, schema: { example: API_EXAMPLES.authUser } })
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const rawRefresh = this.extractRefreshCookie(req);
     const result = await this.authService.refresh(rawRefresh, this.extractMeta(req));
@@ -93,7 +94,7 @@ export class AuthController {
   @Post('logout')
   @ApiOperation({ summary: 'Revoke current session family and clear cookies' })
   @ApiCookieAuth('at')
-  @ApiResponse({ status: 200 })
+  @ApiResponse({ status: 200, schema: { example: { message: 'Logged out' } } })
   async logout(
     @CurrentUser() user: AuthenticatedUser,
     @Req() req: Request,
@@ -109,7 +110,7 @@ export class AuthController {
   @Post('logout-all')
   @ApiOperation({ summary: 'Revoke all refresh token sessions for the current user' })
   @ApiCookieAuth('at')
-  @ApiResponse({ status: 200 })
+  @ApiResponse({ status: 200, schema: { example: { message: 'All sessions revoked' } } })
   async logoutAll(
     @CurrentUser() user: AuthenticatedUser,
     @Req() req: Request,
@@ -124,7 +125,7 @@ export class AuthController {
   @Get('me')
   @ApiOperation({ summary: 'Get authenticated user profile and organization status' })
   @ApiCookieAuth('at')
-  @ApiResponse({ status: 200, type: AuthUserResponseDto })
+  @ApiResponse({ status: 200, type: AuthUserResponseDto, schema: { example: API_EXAMPLES.authUser } })
   async me(
     @CurrentUser() user: AuthenticatedUser,
     @Req() req: Request,
@@ -146,7 +147,10 @@ export class AuthController {
   @ApiOperation({ summary: 'Change password for authenticated user and rotate session' })
   @ApiCookieAuth('at')
   @ApiBody({ type: ChangePasswordDto })
-  @ApiResponse({ status: 200 })
+  @ApiResponse({
+    status: 200,
+    schema: { example: { message: 'Password updated', csrfToken: API_EXAMPLES.authUser.csrfToken } },
+  })
   async changePassword(
     @CurrentUser() user: AuthenticatedUser,
     @Body(new ZodValidationPipe(changePasswordSchema)) body: ChangePasswordInput,
@@ -165,7 +169,12 @@ export class AuthController {
   @Post('password/forgot')
   @ApiOperation({ summary: 'Request password reset email (rate-limited 3/h/email)' })
   @ApiBody({ type: ForgotPasswordDto })
-  @ApiResponse({ status: 200 })
+  @ApiResponse({
+    status: 200,
+    schema: {
+      example: { message: 'If an account exists for that email, a password reset link has been sent.' },
+    },
+  })
   async forgotPassword(
     @Body(new ZodValidationPipe(forgotPasswordSchema)) body: ForgotPasswordInput,
     @Req() req: Request,
@@ -179,7 +188,10 @@ export class AuthController {
   @Post('password/reset')
   @ApiOperation({ summary: 'Complete password reset using emailed token' })
   @ApiBody({ type: ResetPasswordDto })
-  @ApiResponse({ status: 200 })
+  @ApiResponse({
+    status: 200,
+    schema: { example: { message: 'Password has been reset successfully. Please sign in.' } },
+  })
   async resetPassword(
     @Body(new ZodValidationPipe(resetPasswordSchema)) body: ResetPasswordInput,
     @Req() req: Request,

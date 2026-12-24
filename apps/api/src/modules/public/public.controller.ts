@@ -3,16 +3,21 @@ import { ApiOperation, ApiProperty, ApiPropertyOptional, ApiResponse, ApiTags } 
 import { Throttle } from '@nestjs/throttler';
 import { PUBLIC_VERIFY_REASONS } from '@supply-chain/contracts';
 import { Public } from '../../common/decorators/auth.decorators';
+import { API_EXAMPLES } from '../../common/swagger/examples';
 import { QrService } from '../qr/qr.service';
 
 class PublicVerificationDto {
-  @ApiProperty()
+  @ApiProperty({ example: true })
   authentic!: boolean;
 
-  @ApiPropertyOptional({ enum: PUBLIC_VERIFY_REASONS, nullable: true })
+  @ApiPropertyOptional({ enum: PUBLIC_VERIFY_REASONS, nullable: true, example: null })
   reason!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({
+    type: Object,
+    nullable: true,
+    example: API_EXAMPLES.publicVerifyAuthentic.product,
+  })
   product!: {
     productCode: string;
     name: string;
@@ -20,7 +25,11 @@ class PublicVerificationDto {
     category: string | null;
   } | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({
+    type: Object,
+    nullable: true,
+    example: API_EXAMPLES.publicVerifyAuthentic.batch,
+  })
   batch!: {
     batchNumber: string;
     manufacturingDate: string;
@@ -29,13 +38,20 @@ class PublicVerificationDto {
     status: string;
   } | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({
+    type: Object,
+    nullable: true,
+    example: API_EXAMPLES.publicVerifyAuthentic.manufacturer,
+  })
   manufacturer!: {
     name: string;
     country: string | null;
   } | null;
 
-  @ApiProperty({ type: [Object] })
+  @ApiProperty({
+    type: [Object],
+    example: API_EXAMPLES.publicVerifyAuthentic.journey,
+  })
   journey!: Array<{
     type: string;
     orgType: string;
@@ -44,14 +60,18 @@ class PublicVerificationDto {
     occurredAt: string;
   }>;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({
+    type: Object,
+    nullable: true,
+    example: API_EXAMPLES.publicVerifyAuthentic.anchored,
+  })
   anchored!: {
     merkleRoot: string;
     txHash: string;
     polygonScanUrl: string | null;
   } | null;
 
-  @ApiProperty()
+  @ApiProperty({ example: 13 })
   scans!: number;
 }
 
@@ -66,7 +86,11 @@ export class PublicController {
   @ApiOperation({
     summary: 'Verify a signed QR payload publicly (always returns 200 with authentic flag)',
   })
-  @ApiResponse({ status: 200, type: PublicVerificationDto })
+  @ApiResponse({
+    status: 200,
+    type: PublicVerificationDto,
+    schema: { example: API_EXAMPLES.publicVerifyAuthentic },
+  })
   verify(@Param('payload') payload: string) {
     return this.qrService.verifyPublicPayload(payload);
   }
@@ -75,7 +99,7 @@ export class PublicController {
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('health')
   @ApiOperation({ summary: 'Public verification service health indicator' })
-  @ApiResponse({ status: 200 })
+  @ApiResponse({ status: 200, schema: { example: API_EXAMPLES.publicHealth } })
   health() {
     return {
       status: 'ok',

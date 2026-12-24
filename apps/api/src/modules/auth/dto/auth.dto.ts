@@ -117,22 +117,39 @@ export class ResetPasswordDto {
 }
 
 export class AuthUserResponseDto {
-  @ApiProperty()
+  @ApiProperty({ example: '22222222-2222-4222-8222-222222222201' })
   id!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'manufacturer@supplychain.local' })
   email!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Asha Mehta' })
   fullName!: string;
 
-  @ApiProperty({ enum: ['MANUFACTURER', 'DISTRIBUTOR', 'WAREHOUSE', 'RETAILER', 'ADMIN'] })
+  @ApiProperty({
+    enum: ['MANUFACTURER', 'DISTRIBUTOR', 'WAREHOUSE', 'RETAILER', 'ADMIN'],
+    example: 'MANUFACTURER',
+  })
   role!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: '11111111-1111-4111-8111-111111111101',
+  })
   organizationId!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({
+    type: Object,
+    nullable: true,
+    example: {
+      id: '11111111-1111-4111-8111-111111111101',
+      name: 'Apex BioPharma Labs',
+      type: 'MANUFACTURER',
+      status: 'APPROVED',
+      country: 'IN',
+    },
+  })
   organization!: {
     id: string;
     name: string;
@@ -141,6 +158,6 @@ export class AuthUserResponseDto {
     country: string | null;
   } | null;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2' })
   csrfToken!: string;
 }

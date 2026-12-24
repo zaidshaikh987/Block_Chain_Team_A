@@ -44,6 +44,7 @@ scripts/            OpenAPI typed client generator
 
 ## Documentation
 
+- **[docs/frontend/](docs/frontend/00-README.md)** — Complete frontend handoff package (`00`–`09` + `DIVERGENCES.md`)
 - [docs/srs-alignment.md](docs/srs-alignment.md) — Documented deviations from SRS v1.0
 - [docs/architecture.md](docs/architecture.md) — Modules, trust boundaries, threat model
 - [docs/api.md](docs/api.md) — Endpoint reference, error codes, auth/CSRF/idempotency

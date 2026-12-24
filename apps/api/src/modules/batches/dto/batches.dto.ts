@@ -67,33 +67,33 @@ export class UpdateBatchDto {
 }
 
 export class BatchResponseDto {
-  @ApiProperty()
+  @ApiProperty({ example: '44444444-4444-4444-8444-444444444401' })
   id!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'BATCH-2026-001' })
   batchNumber!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: '33333333-3333-4333-8333-333333333301' })
   productId!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 5000 })
   quantity!: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: '2026-01-10T08:00:00.000Z' })
   manufacturingDate!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: '2028-01-10T08:00:00.000Z' })
   expiryDate!: string;
 
-  @ApiProperty({ enum: BatchStatus })
+  @ApiProperty({ enum: BatchStatus, example: BatchStatus.ACTIVE })
   status!: BatchStatus;
 
-  @ApiProperty({ example: 'AT_MANUFACTURER' })
+  @ApiProperty({ example: 'AT_RETAILER' })
   stage!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: '11111111-1111-4111-8111-111111111104' })
   currentHolderId!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: null })
   recallReason!: string | null;
 }

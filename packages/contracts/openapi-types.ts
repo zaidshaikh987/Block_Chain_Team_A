@@ -764,29 +764,53 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         ChainVerifyResponseDto: {
+            /** @example true */
             valid: boolean;
+            /** @example 4 */
             checkedEvents: number;
             brokenAtSeq?: number;
             reason?: string;
         };
         MerkleProofResponseDto: {
+            /** @example 44444444-4444-4444-8444-444444444401 */
             batchId: string;
+            /** @example true */
             anchored: boolean;
-            anchorId?: Record<string, never> | null;
-            eventId?: Record<string, never> | null;
-            seq?: Record<string, never> | null;
-            payloadHash?: Record<string, never> | null;
-            leafHash?: Record<string, never> | null;
-            leafIndex?: Record<string, never> | null;
-            merkleRoot?: Record<string, never> | null;
+            /** @example 77777777-7777-4777-8777-777777777701 */
+            anchorId?: string | null;
+            /** @example 88888888-8888-4888-8888-888888888804 */
+            eventId?: string | null;
+            /** @example 4 */
+            seq?: number | null;
+            /** @example d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3 */
+            payloadHash?: string | null;
+            /** @example 0x111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000 */
+            leafHash?: string | null;
+            /** @example 3 */
+            leafIndex?: number | null;
+            /** @example 0xa4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a */
+            merkleRoot?: string | null;
+            /**
+             * @example [
+             *       "0x9999888877776666555544443333222211110000aaaabbbbccccddddeeeeffff",
+             *       "0xaaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66660000777788889999"
+             *     ]
+             */
             proof: string[];
+            /** @example true */
             verifiedLocally: boolean;
-            txHash?: Record<string, never> | null;
-            blockNumber?: Record<string, never> | null;
-            chainId?: Record<string, never> | null;
-            contractAddr?: Record<string, never> | null;
-            polygonScanUrl?: Record<string, never> | null;
-            anchoredAt?: Record<string, never> | null;
+            /** @example 0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e */
+            txHash?: string | null;
+            /** @example 1001 */
+            blockNumber?: number | null;
+            /** @example 31337 */
+            chainId?: number | null;
+            /** @example 0x000000000000000000000000000000000000dEaD */
+            contractAddr?: string | null;
+            /** @example null */
+            polygonScanUrl?: string | null;
+            /** @example 2026-01-18T10:05:00.000Z */
+            anchoredAt?: string | null;
         };
         RegisterDto: {
             /** @example ops@acme-pharma.example */
@@ -812,13 +836,30 @@ export interface components {
             country?: string;
         };
         AuthUserResponseDto: {
+            /** @example 22222222-2222-4222-8222-222222222201 */
             id: string;
+            /** @example manufacturer@supplychain.local */
             email: string;
+            /** @example Asha Mehta */
             fullName: string;
-            /** @enum {string} */
+            /**
+             * @example MANUFACTURER
+             * @enum {string}
+             */
             role: "MANUFACTURER" | "DISTRIBUTOR" | "WAREHOUSE" | "RETAILER" | "ADMIN";
-            organizationId?: Record<string, never> | null;
+            /** @example 11111111-1111-4111-8111-111111111101 */
+            organizationId?: string | null;
+            /**
+             * @example {
+             *       "id": "11111111-1111-4111-8111-111111111101",
+             *       "name": "Apex BioPharma Labs",
+             *       "type": "MANUFACTURER",
+             *       "status": "APPROVED",
+             *       "country": "IN"
+             *     }
+             */
             organization?: Record<string, never> | null;
+            /** @example vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2 */
             csrfToken: string;
         };
         LoginDto: {
@@ -844,26 +885,38 @@ export interface components {
             newPassword: string;
         };
         OrganizationResponseDto: {
+            /** @example 11111111-1111-4111-8111-111111111101 */
             id: string;
+            /** @example Apex BioPharma Labs */
             name: string;
-            /** @enum {string} */
+            /**
+             * @example MANUFACTURER
+             * @enum {string}
+             */
             type: "MANUFACTURER" | "DISTRIBUTOR" | "WAREHOUSE" | "RETAILER";
-            /** @enum {string} */
+            /**
+             * @example APPROVED
+             * @enum {string}
+             */
             status: "PENDING" | "APPROVED" | "SUSPENDED";
+            /** @example org-mfg@supplychain.local */
             email: string;
-            phone?: Record<string, never> | null;
-            address?: Record<string, never> | null;
-            country?: Record<string, never> | null;
+            /** @example +91-20-5555-0101 */
+            phone?: string | null;
+            /** @example Plot 14, Hinjawadi Phase II, Pune */
+            address?: string | null;
+            /** @example IN */
+            country?: string | null;
         };
         UpdateMyOrgDto: {
             /** @example Acme Pharma Labs Pvt Ltd */
             name?: string;
             /** @example +91-22-5555-0199 */
-            phone?: Record<string, never> | null;
+            phone?: string | null;
             /** @example Plot 14, MIDC, Mumbai */
-            address?: Record<string, never> | null;
+            address?: string | null;
             /** @example IN */
-            country?: Record<string, never> | null;
+            country?: string | null;
         };
         UpdateUserRoleDto: {
             /**
@@ -890,35 +943,48 @@ export interface components {
             productCode?: string;
             /** @example Paracetamol 500mg Tablets */
             name: string;
-            /** @example AcmeRelief */
-            brand?: Record<string, never> | null;
+            /** @example ApexRelief */
+            brand?: string | null;
             /** @example Blister pack of 10 tablets */
-            description?: Record<string, never> | null;
+            description?: string | null;
             /** @example Pharmaceuticals */
-            category?: Record<string, never> | null;
-            /** @example ACME-PARA-500 */
-            sku?: Record<string, never> | null;
+            category?: string | null;
+            /** @example APEX-PARA-500 */
+            sku?: string | null;
         };
         ProductResponseDto: {
+            /** @example 33333333-3333-4333-8333-333333333301 */
             id: string;
-            /** @example PRD-A1B2C3D4 */
+            /** @example PRD-APEX0001 */
             productCode: string;
+            /** @example Paracetamol 500mg Tablets */
             name: string;
-            brand?: Record<string, never> | null;
-            description?: Record<string, never> | null;
-            category?: Record<string, never> | null;
-            sku?: Record<string, never> | null;
-            imageKey?: Record<string, never> | null;
-            imageUrl?: Record<string, never> | null;
+            /** @example ApexRelief */
+            brand?: string | null;
+            /** @example GMP-certified analgesic blister pack (10x10 tablets). */
+            description?: string | null;
+            /** @example Pharmaceuticals */
+            category?: string | null;
+            /** @example APEX-PARA-500 */
+            sku?: string | null;
+            /** @example null */
+            imageKey?: string | null;
+            /** @example null */
+            imageUrl?: string | null;
+            /** @example 11111111-1111-4111-8111-111111111101 */
             manufacturerId: string;
         };
         UpdateProductDto: {
             /** @example Paracetamol 500mg Film-Coated */
             name?: string;
-            brand?: Record<string, never> | null;
-            description?: Record<string, never> | null;
-            category?: Record<string, never> | null;
-            sku?: Record<string, never> | null;
+            /** @example ApexRelief */
+            brand?: string | null;
+            /** @example Updated pack description */
+            description?: string | null;
+            /** @example Pharmaceuticals */
+            category?: string | null;
+            /** @example APEX-PARA-500 */
+            sku?: string | null;
         };
         CreateBatchDto: {
             /** Format: uuid */
@@ -935,18 +1001,29 @@ export interface components {
             locationText?: string;
         };
         BatchResponseDto: {
+            /** @example 44444444-4444-4444-8444-444444444401 */
             id: string;
+            /** @example BATCH-2026-001 */
             batchNumber: string;
+            /** @example 33333333-3333-4333-8333-333333333301 */
             productId: string;
+            /** @example 5000 */
             quantity: number;
+            /** @example 2026-01-10T08:00:00.000Z */
             manufacturingDate: string;
+            /** @example 2028-01-10T08:00:00.000Z */
             expiryDate: string;
-            /** @enum {string} */
+            /**
+             * @example ACTIVE
+             * @enum {string}
+             */
             status: "ACTIVE" | "IN_TRANSIT" | "SOLD" | "RECALLED";
-            /** @example AT_MANUFACTURER */
+            /** @example AT_RETAILER */
             stage: string;
+            /** @example 11111111-1111-4111-8111-111111111104 */
             currentHolderId: string;
-            recallReason?: Record<string, never> | null;
+            /** @example null */
+            recallReason?: string | null;
         };
         UpdateBatchDto: {
             /** @example 1200 */
@@ -1002,14 +1079,81 @@ export interface components {
             note?: string;
         };
         PublicVerificationDto: {
+            /** @example true */
             authentic: boolean;
-            /** @enum {string|null} */
+            /**
+             * @example null
+             * @enum {string|null}
+             */
             reason?: "UNKNOWN_TOKEN" | "BAD_SIGNATURE" | "EXPIRED" | "REVOKED" | "RECALLED" | "BAD_VERSION" | null;
+            /**
+             * @example {
+             *       "productCode": "PRD-APEX0001",
+             *       "name": "Paracetamol 500mg Tablets",
+             *       "brand": "ApexRelief",
+             *       "category": "Pharmaceuticals"
+             *     }
+             */
             product?: Record<string, never> | null;
+            /**
+             * @example {
+             *       "batchNumber": "BATCH-2026-001",
+             *       "manufacturingDate": "2026-01-10T08:00:00.000Z",
+             *       "expiryDate": "2028-01-10T08:00:00.000Z",
+             *       "stage": "AT_RETAILER",
+             *       "status": "ACTIVE"
+             *     }
+             */
             batch?: Record<string, never> | null;
+            /**
+             * @example {
+             *       "name": "Apex BioPharma Labs",
+             *       "country": "IN"
+             *     }
+             */
             manufacturer?: Record<string, never> | null;
+            /**
+             * @example [
+             *       {
+             *         "type": "BATCH_CREATED",
+             *         "orgType": "MANUFACTURER",
+             *         "orgName": "Apex BioPharma Labs",
+             *         "locationText": "Pune Manufacturing Plant",
+             *         "occurredAt": "2026-01-10T09:00:00.000Z"
+             *       },
+             *       {
+             *         "type": "TRANSFER_ACCEPTED",
+             *         "orgType": "DISTRIBUTOR",
+             *         "orgName": "SwiftMed Distribution Pvt Ltd",
+             *         "locationText": "Mumbai Logistics Hub",
+             *         "occurredAt": "2026-01-12T11:30:00.000Z"
+             *       },
+             *       {
+             *         "type": "TRANSFER_ACCEPTED",
+             *         "orgType": "WAREHOUSE",
+             *         "orgName": "Central ColdChain Warehouse",
+             *         "locationText": "Bengaluru Cold Storage",
+             *         "occurredAt": "2026-01-15T14:15:00.000Z"
+             *       },
+             *       {
+             *         "type": "TRANSFER_ACCEPTED",
+             *         "orgType": "RETAILER",
+             *         "orgName": "CareFirst Pharmacy Retail",
+             *         "locationText": "Chennai Flagship Pharmacy",
+             *         "occurredAt": "2026-01-18T10:00:00.000Z"
+             *       }
+             *     ]
+             */
             journey: Record<string, never>[];
+            /**
+             * @example {
+             *       "merkleRoot": "0xa4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+             *       "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+             *       "polygonScanUrl": null
+             *     }
+             */
             anchored?: Record<string, never> | null;
+            /** @example 13 */
             scans: number;
         };
     };
@@ -1023,7 +1167,11 @@ export type $defs = Record<string, never>;
 export interface operations {
     LedgerController_listEvents: {
         parameters: {
-            query?: never;
+            query?: {
+                batchId?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1034,7 +1182,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1158,7 +1308,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1175,7 +1327,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1215,7 +1369,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1236,7 +1392,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1257,7 +1415,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1305,7 +1465,9 @@ export interface operations {
     };
     OrganizationsController_directory: {
         parameters: {
-            query?: never;
+            query?: {
+                type?: "MANUFACTURER" | "DISTRIBUTOR" | "WAREHOUSE" | "RETAILER";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1316,13 +1478,21 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
     OrganizationsController_auditLogs: {
         parameters: {
-            query?: never;
+            query?: {
+                userId?: string;
+                action?: "LOGIN" | "LOGIN_FAILED" | "LOGOUT" | "REFRESH" | "REGISTER" | "PASSWORD_CHANGE" | "PASSWORD_RESET" | "ROLE_CHANGE" | "SUSPEND" | "ORG_APPROVE" | "ORG_STATUS_CHANGE";
+                sort?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1333,13 +1503,20 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
     OrganizationsController_anchors: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: "PENDING" | "ANCHORED" | "FAILED";
+                sort?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1350,7 +1527,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1373,7 +1552,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1396,13 +1577,21 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
     OrganizationsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: "PENDING" | "APPROVED" | "SUSPENDED";
+                type?: "MANUFACTURER" | "DISTRIBUTOR" | "WAREHOUSE" | "RETAILER";
+                sort?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1413,7 +1602,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1432,7 +1623,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1463,7 +1656,13 @@ export interface operations {
     };
     ProductsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                category?: string;
+                search?: string;
+                sort?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1474,7 +1673,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1537,7 +1738,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1596,7 +1799,14 @@ export interface operations {
     };
     BatchesController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                search?: string;
+                productId?: string;
+                status?: "ACTIVE" | "IN_TRANSIT" | "SOLD" | "RECALLED";
+                sort?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1607,7 +1817,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1695,7 +1907,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1754,7 +1968,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1773,7 +1989,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1800,7 +2018,14 @@ export interface operations {
     };
     CustodyController_listTransfers: {
         parameters: {
-            query?: never;
+            query?: {
+                batchId?: string;
+                status?: "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "CANCELLED";
+                incoming?: "true" | "false";
+                sort?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1811,7 +2036,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1832,7 +2059,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1855,7 +2084,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1878,7 +2109,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1901,7 +2134,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1924,7 +2159,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1947,7 +2184,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -1970,13 +2209,19 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
     CustodyController_listEvents: {
         parameters: {
-            query?: never;
+            query?: {
+                batchId?: string;
+                limit?: number;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1987,7 +2232,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2025,7 +2272,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2043,7 +2292,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2061,14 +2312,18 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
             /** @description Service dependency unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };

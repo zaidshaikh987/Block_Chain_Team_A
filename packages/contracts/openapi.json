@@ -4,10 +4,81 @@
     "/api/v1/ledger/events": {
       "get": {
         "operationId": "LedgerController_listEvents",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "batchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01",
+                        "eventId": "88888888-8888-4888-8888-888888888801",
+                        "batchId": "44444444-4444-4444-8444-444444444401",
+                        "payloadHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                        "leafIndex": 0,
+                        "anchorId": "77777777-7777-4777-8777-777777777701",
+                        "createdAt": "2026-01-10T09:00:00.000Z",
+                        "event": {
+                          "id": "88888888-8888-4888-8888-888888888801",
+                          "type": "BATCH_CREATED",
+                          "seq": 1,
+                          "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                          "hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                          "merkleRoot": "a4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                          "occurredAt": "2026-01-10T09:00:00.000Z",
+                          "actorOrgId": "11111111-1111-4111-8111-111111111101"
+                        },
+                        "anchor": {
+                          "id": "77777777-7777-4777-8777-777777777701",
+                          "status": "ANCHORED",
+                          "merkleRoot": "a4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                          "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+                          "blockNumber": 1001,
+                          "chainId": 31337,
+                          "anchoredAt": "2026-01-18T10:05:00.000Z"
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 4,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -36,6 +107,12 @@
         ],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "valid": true,
+                "checkedEvents": 4
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -72,6 +149,30 @@
         ],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "batchId": "44444444-4444-4444-8444-444444444401",
+                "anchored": true,
+                "anchorId": "77777777-7777-4777-8777-777777777701",
+                "eventId": "88888888-8888-4888-8888-888888888804",
+                "seq": 4,
+                "payloadHash": "d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3",
+                "leafHash": "0x111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000",
+                "leafIndex": 3,
+                "merkleRoot": "0xa4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                "proof": [
+                  "0x9999888877776666555544443333222211110000aaaabbbbccccddddeeeeffff",
+                  "0xaaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66660000777788889999"
+                ],
+                "verifiedLocally": true,
+                "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+                "blockNumber": 1001,
+                "chainId": 31337,
+                "contractAddr": "0x000000000000000000000000000000000000dEaD",
+                "polygonScanUrl": null,
+                "anchoredAt": "2026-01-18T10:05:00.000Z"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -109,6 +210,23 @@
         },
         "responses": {
           "201": {
+            "schema": {
+              "example": {
+                "id": "22222222-2222-4222-8222-222222222201",
+                "email": "manufacturer@supplychain.local",
+                "fullName": "Asha Mehta",
+                "role": "MANUFACTURER",
+                "organizationId": "11111111-1111-4111-8111-111111111101",
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "type": "MANUFACTURER",
+                  "status": "APPROVED",
+                  "country": "IN"
+                },
+                "csrfToken": "vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -141,6 +259,23 @@
         },
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "22222222-2222-4222-8222-222222222201",
+                "email": "manufacturer@supplychain.local",
+                "fullName": "Asha Mehta",
+                "role": "MANUFACTURER",
+                "organizationId": "11111111-1111-4111-8111-111111111101",
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "type": "MANUFACTURER",
+                  "status": "APPROVED",
+                  "country": "IN"
+                },
+                "csrfToken": "vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -163,6 +298,23 @@
         "parameters": [],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "22222222-2222-4222-8222-222222222201",
+                "email": "manufacturer@supplychain.local",
+                "fullName": "Asha Mehta",
+                "role": "MANUFACTURER",
+                "organizationId": "11111111-1111-4111-8111-111111111101",
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "type": "MANUFACTURER",
+                  "status": "APPROVED",
+                  "country": "IN"
+                },
+                "csrfToken": "vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -190,7 +342,16 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "Logged out"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -210,7 +371,16 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "All sessions revoked"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -230,6 +400,23 @@
         "parameters": [],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "22222222-2222-4222-8222-222222222201",
+                "email": "manufacturer@supplychain.local",
+                "fullName": "Asha Mehta",
+                "role": "MANUFACTURER",
+                "organizationId": "11111111-1111-4111-8111-111111111101",
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "type": "MANUFACTURER",
+                  "status": "APPROVED",
+                  "country": "IN"
+                },
+                "csrfToken": "vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -267,7 +454,17 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "Password updated",
+                    "csrfToken": "vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -297,7 +494,16 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "If an account exists for that email, a password reset link has been sent."
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Request password reset email (rate-limited 3/h/email)",
@@ -322,7 +528,16 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "Password has been reset successfully. Please sign in."
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Complete password reset using emailed token",
@@ -337,6 +552,20 @@
         "parameters": [],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "11111111-1111-4111-8111-111111111101",
+                "name": "Apex BioPharma Labs",
+                "type": "MANUFACTURER",
+                "status": "APPROVED",
+                "email": "org-mfg@supplychain.local",
+                "phone": "+91-20-5555-0101",
+                "address": "Plot 14, Hinjawadi Phase II, Pune",
+                "country": "IN",
+                "createdAt": "2026-01-01T08:00:00.000Z",
+                "updatedAt": "2026-01-01T08:00:00.000Z"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -372,6 +601,20 @@
         },
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "11111111-1111-4111-8111-111111111101",
+                "name": "Apex BioPharma Labs",
+                "type": "MANUFACTURER",
+                "status": "APPROVED",
+                "email": "org-mfg@supplychain.local",
+                "phone": "+91-20-5555-0101",
+                "address": "Plot 14, Hinjawadi Phase II, Pune",
+                "country": "IN",
+                "createdAt": "2026-01-01T08:00:00.000Z",
+                "updatedAt": "2026-01-01T08:00:00.000Z"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -396,10 +639,53 @@
     "/api/v1/organizations/directory": {
       "get": {
         "operationId": "OrganizationsController_directory",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "MANUFACTURER",
+                "DISTRIBUTOR",
+                "WAREHOUSE",
+                "RETAILER"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "11111111-1111-4111-8111-111111111102",
+                        "name": "SwiftMed Distribution Pvt Ltd",
+                        "type": "DISTRIBUTOR",
+                        "country": "IN"
+                      },
+                      {
+                        "id": "11111111-1111-4111-8111-111111111103",
+                        "name": "Central ColdChain Warehouse",
+                        "type": "WAREHOUSE",
+                        "country": "IN"
+                      },
+                      {
+                        "id": "11111111-1111-4111-8111-111111111104",
+                        "name": "CareFirst Pharmacy Retail",
+                        "type": "RETAILER",
+                        "country": "IN"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -416,10 +702,103 @@
     "/api/v1/organizations/audit-logs": {
       "get": {
         "operationId": "OrganizationsController_auditLogs",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "LOGIN",
+                "LOGIN_FAILED",
+                "LOGOUT",
+                "REFRESH",
+                "REGISTER",
+                "PASSWORD_CHANGE",
+                "PASSWORD_RESET",
+                "ROLE_CHANGE",
+                "SUSPEND",
+                "ORG_APPROVE",
+                "ORG_STATUS_CHANGE"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "99999999-9999-4999-8999-999999999901",
+                        "userId": "22222222-2222-4222-8222-222222222200",
+                        "action": "ORG_APPROVE",
+                        "ip": "127.0.0.1",
+                        "userAgent": "Mozilla/5.0",
+                        "metadata": {
+                          "organizationId": "11111111-1111-4111-8111-111111111102",
+                          "previousStatus": "PENDING",
+                          "newStatus": "APPROVED",
+                          "reason": "KYB documents verified"
+                        },
+                        "createdAt": "2026-01-02T10:00:00.000Z",
+                        "user": {
+                          "id": "22222222-2222-4222-8222-222222222200",
+                          "email": "admin@supplychain.local",
+                          "fullName": "System Administrator",
+                          "role": "ADMIN"
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 1,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -436,10 +815,81 @@
     "/api/v1/organizations/anchors": {
       "get": {
         "operationId": "OrganizationsController_anchors",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDING",
+                "ANCHORED",
+                "FAILED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "77777777-7777-4777-8777-777777777701",
+                        "merkleRoot": "a4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                        "eventCount": 4,
+                        "status": "ANCHORED",
+                        "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+                        "blockNumber": 1001,
+                        "chainId": 31337,
+                        "contractAddr": "0x000000000000000000000000000000000000dEaD",
+                        "attempts": 1,
+                        "lastError": null,
+                        "anchoredAt": "2026-01-18T10:05:00.000Z",
+                        "createdAt": "2026-01-18T10:04:55.000Z"
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 1,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -478,7 +928,22 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "22222222-2222-4222-8222-222222222203",
+                    "email": "warehouse@supplychain.local",
+                    "fullName": "Priya Nair",
+                    "role": "WAREHOUSE",
+                    "organizationId": "11111111-1111-4111-8111-111111111103",
+                    "isActive": true,
+                    "updatedAt": "2026-02-10T09:15:00.000Z"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -517,7 +982,22 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "22222222-2222-4222-8222-222222222203",
+                    "email": "warehouse@supplychain.local",
+                    "fullName": "Priya Nair",
+                    "role": "WAREHOUSE",
+                    "organizationId": "11111111-1111-4111-8111-111111111103",
+                    "isActive": true,
+                    "updatedAt": "2026-02-10T09:15:00.000Z"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -534,10 +1014,98 @@
     "/api/v1/organizations": {
       "get": {
         "operationId": "OrganizationsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "SUSPENDED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "MANUFACTURER",
+                "DISTRIBUTOR",
+                "WAREHOUSE",
+                "RETAILER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "11111111-1111-4111-8111-111111111101",
+                        "name": "Apex BioPharma Labs",
+                        "type": "MANUFACTURER",
+                        "status": "APPROVED",
+                        "email": "org-mfg@supplychain.local",
+                        "phone": "+91-20-5555-0101",
+                        "address": "Plot 14, Hinjawadi Phase II, Pune",
+                        "country": "IN",
+                        "createdAt": "2026-01-01T08:00:00.000Z",
+                        "updatedAt": "2026-01-01T08:00:00.000Z",
+                        "_count": {
+                          "users": 1,
+                          "heldBatches": 2,
+                          "products": 2
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 6,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -566,7 +1134,36 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "11111111-1111-4111-8111-111111111101",
+                    "name": "Apex BioPharma Labs",
+                    "type": "MANUFACTURER",
+                    "status": "APPROVED",
+                    "email": "org-mfg@supplychain.local",
+                    "phone": "+91-20-5555-0101",
+                    "address": "Plot 14, Hinjawadi Phase II, Pune",
+                    "country": "IN",
+                    "createdAt": "2026-01-01T08:00:00.000Z",
+                    "updatedAt": "2026-01-01T08:00:00.000Z",
+                    "users": [
+                      {
+                        "id": "22222222-2222-4222-8222-222222222201",
+                        "email": "manufacturer@supplychain.local",
+                        "fullName": "Asha Mehta",
+                        "role": "MANUFACTURER",
+                        "isActive": true,
+                        "lastLoginAt": "2026-02-10T09:12:00.000Z",
+                        "createdAt": "2026-01-01T08:00:00.000Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -605,6 +1202,20 @@
         },
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "11111111-1111-4111-8111-111111111101",
+                "name": "Apex BioPharma Labs",
+                "type": "MANUFACTURER",
+                "status": "APPROVED",
+                "email": "org-mfg@supplychain.local",
+                "phone": "+91-20-5555-0101",
+                "address": "Plot 14, Hinjawadi Phase II, Pune",
+                "country": "IN",
+                "createdAt": "2026-01-01T08:00:00.000Z",
+                "updatedAt": "2026-01-01T08:00:00.000Z"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -642,6 +1253,31 @@
         },
         "responses": {
           "201": {
+            "schema": {
+              "example": {
+                "id": "33333333-3333-4333-8333-333333333301",
+                "productCode": "PRD-APEX0001",
+                "name": "Paracetamol 500mg Tablets",
+                "brand": "ApexRelief",
+                "description": "GMP-certified analgesic blister pack (10x10 tablets).",
+                "category": "Pharmaceuticals",
+                "sku": "APEX-PARA-500",
+                "imageKey": null,
+                "imageUrl": null,
+                "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-01-05T08:00:00.000Z",
+                "deletedAt": null,
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "country": "IN"
+                },
+                "_count": {
+                  "batches": 4
+                }
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -664,10 +1300,93 @@
       },
       "get": {
         "operationId": "ProductsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "33333333-3333-4333-8333-333333333301",
+                        "productCode": "PRD-APEX0001",
+                        "name": "Paracetamol 500mg Tablets",
+                        "brand": "ApexRelief",
+                        "description": "GMP-certified analgesic blister pack (10x10 tablets).",
+                        "category": "Pharmaceuticals",
+                        "sku": "APEX-PARA-500",
+                        "imageKey": null,
+                        "imageUrl": null,
+                        "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                        "createdAt": "2026-01-05T08:00:00.000Z",
+                        "updatedAt": "2026-01-05T08:00:00.000Z",
+                        "deletedAt": null,
+                        "organization": {
+                          "id": "11111111-1111-4111-8111-111111111101",
+                          "name": "Apex BioPharma Labs",
+                          "country": "IN"
+                        },
+                        "_count": {
+                          "batches": 4
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 4,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -696,6 +1415,31 @@
         ],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "33333333-3333-4333-8333-333333333301",
+                "productCode": "PRD-APEX0001",
+                "name": "Paracetamol 500mg Tablets",
+                "brand": "ApexRelief",
+                "description": "GMP-certified analgesic blister pack (10x10 tablets).",
+                "category": "Pharmaceuticals",
+                "sku": "APEX-PARA-500",
+                "imageKey": null,
+                "imageUrl": null,
+                "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-01-05T08:00:00.000Z",
+                "deletedAt": null,
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "country": "IN"
+                },
+                "_count": {
+                  "batches": 4
+                }
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -740,6 +1484,31 @@
         },
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "33333333-3333-4333-8333-333333333301",
+                "productCode": "PRD-APEX0001",
+                "name": "Paracetamol 500mg Tablets",
+                "brand": "ApexRelief",
+                "description": "GMP-certified analgesic blister pack (10x10 tablets).",
+                "category": "Pharmaceuticals",
+                "sku": "APEX-PARA-500",
+                "imageKey": null,
+                "imageUrl": null,
+                "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-01-05T08:00:00.000Z",
+                "deletedAt": null,
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "country": "IN"
+                },
+                "_count": {
+                  "batches": 4
+                }
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -774,7 +1543,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "deleted": true,
+                    "id": "33333333-3333-4333-8333-333333333301"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -822,6 +1601,30 @@
         },
         "responses": {
           "201": {
+            "schema": {
+              "example": {
+                "id": "33333333-3333-4333-8333-333333333301",
+                "productCode": "PRD-APEX0001",
+                "name": "Paracetamol 500mg Tablets",
+                "brand": "ApexRelief",
+                "description": "GMP-certified analgesic blister pack (10x10 tablets).",
+                "category": "Pharmaceuticals",
+                "sku": "APEX-PARA-500",
+                "imageKey": "products/33333333-3333-4333-8333-333333333301/8e6a9c0f-1111-4222-8333-000000000001.png",
+                "imageUrl": "http://localhost:9000/supplychain/products/33333333-3333-4333-8333-333333333301/8e6a9c0f-1111-4222-8333-000000000001.png?X-Amz-Expires=900",
+                "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                "organization": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "country": "IN"
+                },
+                "upload": {
+                  "key": "products/33333333-3333-4333-8333-333333333301/8e6a9c0f-1111-4222-8333-000000000001.png",
+                  "contentType": "image/png",
+                  "size": 48210
+                }
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -859,6 +1662,38 @@
         },
         "responses": {
           "201": {
+            "schema": {
+              "example": {
+                "id": "44444444-4444-4444-8444-444444444404",
+                "batchNumber": "BATCH-2026-004",
+                "productId": "33333333-3333-4333-8333-333333333301",
+                "quantity": 1200,
+                "manufacturingDate": "2026-01-15T00:00:00.000Z",
+                "expiryDate": "2028-01-15T00:00:00.000Z",
+                "status": "ACTIVE",
+                "stage": "AT_MANUFACTURER",
+                "currentHolderId": "11111111-1111-4111-8111-111111111101",
+                "recallReason": null,
+                "genesisEventHash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "product": {
+                  "id": "33333333-3333-4333-8333-333333333301",
+                  "productCode": "PRD-APEX0001",
+                  "name": "Paracetamol 500mg Tablets",
+                  "manufacturerId": "11111111-1111-4111-8111-111111111101"
+                },
+                "currentHolder": {
+                  "id": "11111111-1111-4111-8111-111111111101",
+                  "name": "Apex BioPharma Labs",
+                  "type": "MANUFACTURER",
+                  "country": "IN"
+                },
+                "qr": {
+                  "payload": "eyJ2IjoxLCJ0IjoiU0VFREFDVElWRVFSUEFZTE9BRDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgzMTExMzYwMH0.sampleSigBase64Url",
+                  "verifyUrl": "http://localhost:3000/v/eyJ2IjoxLCJ0IjoiU0VFREFDVElWRVFSUEFZTE9BRDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgzMTExMzYwMH0.sampleSigBase64Url",
+                  "expiresAt": "2027-01-15T00:00:00.000Z"
+                }
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -881,10 +1716,120 @@
       },
       "get": {
         "operationId": "BatchesController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "IN_TRANSIT",
+                "SOLD",
+                "RECALLED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "44444444-4444-4444-8444-444444444401",
+                        "batchNumber": "BATCH-2026-001",
+                        "productId": "33333333-3333-4333-8333-333333333301",
+                        "quantity": 5000,
+                        "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                        "expiryDate": "2028-01-10T08:00:00.000Z",
+                        "status": "ACTIVE",
+                        "stage": "AT_RETAILER",
+                        "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                        "recallReason": null,
+                        "createdAt": "2026-01-10T08:00:00.000Z",
+                        "updatedAt": "2026-01-18T10:00:00.000Z",
+                        "product": {
+                          "id": "33333333-3333-4333-8333-333333333301",
+                          "productCode": "PRD-APEX0001",
+                          "name": "Paracetamol 500mg Tablets",
+                          "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                          "brand": "ApexRelief"
+                        },
+                        "currentHolder": {
+                          "id": "11111111-1111-4111-8111-111111111104",
+                          "name": "CareFirst Pharmacy Retail",
+                          "type": "RETAILER",
+                          "country": "IN"
+                        },
+                        "qrTokens": [
+                          {
+                            "id": "66666666-6666-4666-8666-666666666601",
+                            "status": "ACTIVE",
+                            "expiresAt": "2028-01-10T08:00:00.000Z",
+                            "scanCount": 12,
+                            "lastScanAt": "2026-02-10T10:30:00.000Z"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 4,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -913,6 +1858,44 @@
         ],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "44444444-4444-4444-8444-444444444401",
+                "batchNumber": "BATCH-2026-001",
+                "productId": "33333333-3333-4333-8333-333333333301",
+                "quantity": 5000,
+                "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                "expiryDate": "2028-01-10T08:00:00.000Z",
+                "status": "ACTIVE",
+                "stage": "AT_RETAILER",
+                "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                "recallReason": null,
+                "createdAt": "2026-01-10T08:00:00.000Z",
+                "updatedAt": "2026-01-18T10:00:00.000Z",
+                "product": {
+                  "id": "33333333-3333-4333-8333-333333333301",
+                  "productCode": "PRD-APEX0001",
+                  "name": "Paracetamol 500mg Tablets",
+                  "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                  "brand": "ApexRelief"
+                },
+                "currentHolder": {
+                  "id": "11111111-1111-4111-8111-111111111104",
+                  "name": "CareFirst Pharmacy Retail",
+                  "type": "RETAILER",
+                  "country": "IN"
+                },
+                "qrTokens": [
+                  {
+                    "id": "66666666-6666-4666-8666-666666666601",
+                    "status": "ACTIVE",
+                    "expiresAt": "2028-01-10T08:00:00.000Z",
+                    "scanCount": 12,
+                    "lastScanAt": "2026-02-10T10:30:00.000Z"
+                  }
+                ]
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -957,6 +1940,44 @@
         },
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "id": "44444444-4444-4444-8444-444444444401",
+                "batchNumber": "BATCH-2026-001",
+                "productId": "33333333-3333-4333-8333-333333333301",
+                "quantity": 5000,
+                "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                "expiryDate": "2028-01-10T08:00:00.000Z",
+                "status": "ACTIVE",
+                "stage": "AT_RETAILER",
+                "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                "recallReason": null,
+                "createdAt": "2026-01-10T08:00:00.000Z",
+                "updatedAt": "2026-01-18T10:00:00.000Z",
+                "product": {
+                  "id": "33333333-3333-4333-8333-333333333301",
+                  "productCode": "PRD-APEX0001",
+                  "name": "Paracetamol 500mg Tablets",
+                  "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                  "brand": "ApexRelief"
+                },
+                "currentHolder": {
+                  "id": "11111111-1111-4111-8111-111111111104",
+                  "name": "CareFirst Pharmacy Retail",
+                  "type": "RETAILER",
+                  "country": "IN"
+                },
+                "qrTokens": [
+                  {
+                    "id": "66666666-6666-4666-8666-666666666601",
+                    "status": "ACTIVE",
+                    "expiresAt": "2028-01-10T08:00:00.000Z",
+                    "scanCount": 12,
+                    "lastScanAt": "2026-02-10T10:30:00.000Z"
+                  }
+                ]
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -993,7 +2014,68 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "batchId": "44444444-4444-4444-8444-444444444401",
+                    "data": [
+                      {
+                        "id": "88888888-8888-4888-8888-888888888801",
+                        "batchId": "44444444-4444-4444-8444-444444444401",
+                        "type": "BATCH_CREATED",
+                        "actorUserId": "22222222-2222-4222-8222-222222222201",
+                        "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                        "fromStatus": null,
+                        "toStatus": "ACTIVE",
+                        "locationText": "Pune Manufacturing Plant",
+                        "latitude": null,
+                        "longitude": null,
+                        "metadata": {
+                          "batchNumber": "BATCH-2026-001",
+                          "quantity": 5000
+                        },
+                        "seq": 1,
+                        "hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                        "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                        "merkleRoot": "a4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                        "occurredAt": "2026-01-10T09:00:00.000Z",
+                        "actor": {
+                          "id": "22222222-2222-4222-8222-222222222201",
+                          "fullName": "Asha Mehta",
+                          "role": "MANUFACTURER"
+                        },
+                        "actorOrg": {
+                          "id": "11111111-1111-4111-8111-111111111101",
+                          "name": "Apex BioPharma Labs",
+                          "type": "MANUFACTURER",
+                          "country": "IN"
+                        },
+                        "ledgerEntry": {
+                          "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01",
+                          "eventId": "88888888-8888-4888-8888-888888888801",
+                          "batchId": "44444444-4444-4444-8444-444444444401",
+                          "payloadHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                          "leafIndex": 0,
+                          "anchorId": "77777777-7777-4777-8777-777777777701",
+                          "createdAt": "2026-01-10T09:00:00.000Z",
+                          "anchor": {
+                            "id": "77777777-7777-4777-8777-777777777701",
+                            "status": "ANCHORED",
+                            "merkleRoot": "a4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                            "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+                            "blockNumber": 1001,
+                            "chainId": 31337,
+                            "anchoredAt": "2026-01-18T10:05:00.000Z"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1080,7 +2162,20 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "id": "66666666-6666-4666-8666-666666666699",
+                    "status": "ACTIVE",
+                    "expiresAt": "2027-12-24T00:00:00.000Z",
+                    "payload": "eyJ2IjoxLCJ0IjoiTkVXQUNUSVZFUFJUT0tFTjAxIiwiYiI6IjQ0NDQ0NDQ0LTQ0NDQtNDQ0NC04NDQ0LTQ0NDQ0NDQ0NDQwMSIsImUiOjE4Mjk2OTkyMDB9.newSigBase64Url",
+                    "verifyUrl": "http://localhost:3000/v/eyJ2IjoxLCJ0IjoiTkVXQUNUSVZFUFJUT0tFTjAxIiwiYiI6IjQ0NDQ0NDQ0LTQ0NDQtNDQ0NC04NDQ0LTQ0NDQ0NDQ0NDQwMSIsImUiOjE4Mjk2OTkyMDB9.newSigBase64Url"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1109,7 +2204,17 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "batchId": "44444444-4444-4444-8444-444444444401",
+                    "revokedCount": 1
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1138,6 +2243,30 @@
         ],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "batchId": "44444444-4444-4444-8444-444444444401",
+                "anchored": true,
+                "anchorId": "77777777-7777-4777-8777-777777777701",
+                "eventId": "88888888-8888-4888-8888-888888888804",
+                "seq": 4,
+                "payloadHash": "d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3",
+                "leafHash": "0x111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000",
+                "leafIndex": 3,
+                "merkleRoot": "0xa4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                "proof": [
+                  "0x9999888877776666555544443333222211110000aaaabbbbccccddddeeeeffff",
+                  "0xaaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66660000777788889999"
+                ],
+                "verifiedLocally": true,
+                "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+                "blockNumber": 1001,
+                "chainId": 31337,
+                "contractAddr": "0x000000000000000000000000000000000000dEaD",
+                "polygonScanUrl": null,
+                "anchoredAt": "2026-01-18T10:05:00.000Z"
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -1175,7 +2304,48 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "transfer": {
+                      "id": "55555555-5555-4555-8555-555555555501",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "fromOrgId": "11111111-1111-4111-8111-111111111101",
+                      "toOrgId": "11111111-1111-4111-8111-111111111102",
+                      "status": "PENDING",
+                      "initiatedById": "22222222-2222-4222-8222-222222222201",
+                      "acceptedById": null,
+                      "note": "Scheduled highway dispatch",
+                      "expiresAt": "2026-12-27T12:00:00.000Z",
+                      "createdAt": "2026-12-24T12:00:00.000Z",
+                      "resolvedAt": null
+                    },
+                    "event": {
+                      "id": "88888888-8888-4888-8888-888888888802",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "type": "TRANSFER_INITIATED",
+                      "actorUserId": "22222222-2222-4222-8222-222222222201",
+                      "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                      "fromStatus": "ACTIVE",
+                      "toStatus": "IN_TRANSIT",
+                      "locationText": "Pune Dispatch Bay",
+                      "latitude": null,
+                      "longitude": null,
+                      "metadata": {
+                        "toOrgId": "11111111-1111-4111-8111-111111111102"
+                      },
+                      "seq": 2,
+                      "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                      "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "merkleRoot": null,
+                      "occurredAt": "2026-02-02T07:30:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1190,10 +2360,111 @@
       },
       "get": {
         "operationId": "CustodyController_listTransfers",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "batchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDING",
+                "ACCEPTED",
+                "REJECTED",
+                "EXPIRED",
+                "CANCELLED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "incoming",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "55555555-5555-4555-8555-555555555501",
+                        "batchId": "44444444-4444-4444-8444-444444444402",
+                        "fromOrgId": "11111111-1111-4111-8111-111111111101",
+                        "toOrgId": "11111111-1111-4111-8111-111111111102",
+                        "status": "PENDING",
+                        "initiatedById": "22222222-2222-4222-8222-222222222201",
+                        "acceptedById": null,
+                        "note": "Scheduled highway dispatch",
+                        "expiresAt": "2026-12-27T12:00:00.000Z",
+                        "createdAt": "2026-12-24T12:00:00.000Z",
+                        "resolvedAt": null,
+                        "batch": {
+                          "id": "44444444-4444-4444-8444-444444444402",
+                          "batchNumber": "BATCH-2026-002",
+                          "status": "IN_TRANSIT",
+                          "product": {
+                            "productCode": "PRD-APEX0002",
+                            "name": "Electrolyte ORS Sachets"
+                          }
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 1,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1232,7 +2503,84 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "transfer": {
+                      "id": "55555555-5555-4555-8555-555555555501",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "fromOrgId": "11111111-1111-4111-8111-111111111101",
+                      "toOrgId": "11111111-1111-4111-8111-111111111102",
+                      "status": "ACCEPTED",
+                      "initiatedById": "22222222-2222-4222-8222-222222222201",
+                      "acceptedById": "22222222-2222-4222-8222-222222222202",
+                      "note": "Scheduled highway dispatch",
+                      "expiresAt": "2026-12-27T12:00:00.000Z",
+                      "createdAt": "2026-12-24T12:00:00.000Z",
+                      "resolvedAt": null
+                    },
+                    "batch": {
+                      "id": "44444444-4444-4444-8444-444444444401",
+                      "batchNumber": "BATCH-2026-001",
+                      "productId": "33333333-3333-4333-8333-333333333301",
+                      "quantity": 5000,
+                      "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                      "expiryDate": "2028-01-10T08:00:00.000Z",
+                      "status": "ACTIVE",
+                      "stage": "AT_RETAILER",
+                      "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                      "recallReason": null,
+                      "createdAt": "2026-01-10T08:00:00.000Z",
+                      "updatedAt": "2026-01-18T10:00:00.000Z",
+                      "product": {
+                        "id": "33333333-3333-4333-8333-333333333301",
+                        "productCode": "PRD-APEX0001",
+                        "name": "Paracetamol 500mg Tablets",
+                        "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                        "brand": "ApexRelief"
+                      },
+                      "currentHolder": {
+                        "id": "11111111-1111-4111-8111-111111111104",
+                        "name": "CareFirst Pharmacy Retail",
+                        "type": "RETAILER",
+                        "country": "IN"
+                      },
+                      "qrTokens": [
+                        {
+                          "id": "66666666-6666-4666-8666-666666666601",
+                          "status": "ACTIVE",
+                          "expiresAt": "2028-01-10T08:00:00.000Z",
+                          "scanCount": 12,
+                          "lastScanAt": "2026-02-10T10:30:00.000Z"
+                        }
+                      ]
+                    },
+                    "event": {
+                      "id": "88888888-8888-4888-8888-888888888802",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "type": "TRANSFER_ACCEPTED",
+                      "actorUserId": "22222222-2222-4222-8222-222222222201",
+                      "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                      "fromStatus": "ACTIVE",
+                      "toStatus": "IN_TRANSIT",
+                      "locationText": "Pune Dispatch Bay",
+                      "latitude": null,
+                      "longitude": null,
+                      "metadata": {
+                        "toOrgId": "11111111-1111-4111-8111-111111111102"
+                      },
+                      "seq": 2,
+                      "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                      "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "merkleRoot": null,
+                      "occurredAt": "2026-02-02T07:30:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1271,7 +2619,84 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "transfer": {
+                      "id": "55555555-5555-4555-8555-555555555501",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "fromOrgId": "11111111-1111-4111-8111-111111111101",
+                      "toOrgId": "11111111-1111-4111-8111-111111111102",
+                      "status": "REJECTED",
+                      "initiatedById": "22222222-2222-4222-8222-222222222201",
+                      "acceptedById": null,
+                      "note": "Scheduled highway dispatch",
+                      "expiresAt": "2026-12-27T12:00:00.000Z",
+                      "createdAt": "2026-12-24T12:00:00.000Z",
+                      "resolvedAt": null
+                    },
+                    "batch": {
+                      "id": "44444444-4444-4444-8444-444444444401",
+                      "batchNumber": "BATCH-2026-001",
+                      "productId": "33333333-3333-4333-8333-333333333301",
+                      "quantity": 5000,
+                      "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                      "expiryDate": "2028-01-10T08:00:00.000Z",
+                      "status": "ACTIVE",
+                      "stage": "AT_RETAILER",
+                      "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                      "recallReason": null,
+                      "createdAt": "2026-01-10T08:00:00.000Z",
+                      "updatedAt": "2026-01-18T10:00:00.000Z",
+                      "product": {
+                        "id": "33333333-3333-4333-8333-333333333301",
+                        "productCode": "PRD-APEX0001",
+                        "name": "Paracetamol 500mg Tablets",
+                        "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                        "brand": "ApexRelief"
+                      },
+                      "currentHolder": {
+                        "id": "11111111-1111-4111-8111-111111111104",
+                        "name": "CareFirst Pharmacy Retail",
+                        "type": "RETAILER",
+                        "country": "IN"
+                      },
+                      "qrTokens": [
+                        {
+                          "id": "66666666-6666-4666-8666-666666666601",
+                          "status": "ACTIVE",
+                          "expiresAt": "2028-01-10T08:00:00.000Z",
+                          "scanCount": 12,
+                          "lastScanAt": "2026-02-10T10:30:00.000Z"
+                        }
+                      ]
+                    },
+                    "event": {
+                      "id": "88888888-8888-4888-8888-888888888802",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "type": "TRANSFER_REJECTED",
+                      "actorUserId": "22222222-2222-4222-8222-222222222201",
+                      "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                      "fromStatus": "ACTIVE",
+                      "toStatus": "IN_TRANSIT",
+                      "locationText": "Pune Dispatch Bay",
+                      "latitude": null,
+                      "longitude": null,
+                      "metadata": {
+                        "toOrgId": "11111111-1111-4111-8111-111111111102"
+                      },
+                      "seq": 2,
+                      "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                      "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "merkleRoot": null,
+                      "occurredAt": "2026-02-02T07:30:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1310,7 +2735,84 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "transfer": {
+                      "id": "55555555-5555-4555-8555-555555555501",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "fromOrgId": "11111111-1111-4111-8111-111111111101",
+                      "toOrgId": "11111111-1111-4111-8111-111111111102",
+                      "status": "CANCELLED",
+                      "initiatedById": "22222222-2222-4222-8222-222222222201",
+                      "acceptedById": null,
+                      "note": "Scheduled highway dispatch",
+                      "expiresAt": "2026-12-27T12:00:00.000Z",
+                      "createdAt": "2026-12-24T12:00:00.000Z",
+                      "resolvedAt": null
+                    },
+                    "batch": {
+                      "id": "44444444-4444-4444-8444-444444444401",
+                      "batchNumber": "BATCH-2026-001",
+                      "productId": "33333333-3333-4333-8333-333333333301",
+                      "quantity": 5000,
+                      "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                      "expiryDate": "2028-01-10T08:00:00.000Z",
+                      "status": "ACTIVE",
+                      "stage": "AT_RETAILER",
+                      "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                      "recallReason": null,
+                      "createdAt": "2026-01-10T08:00:00.000Z",
+                      "updatedAt": "2026-01-18T10:00:00.000Z",
+                      "product": {
+                        "id": "33333333-3333-4333-8333-333333333301",
+                        "productCode": "PRD-APEX0001",
+                        "name": "Paracetamol 500mg Tablets",
+                        "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                        "brand": "ApexRelief"
+                      },
+                      "currentHolder": {
+                        "id": "11111111-1111-4111-8111-111111111104",
+                        "name": "CareFirst Pharmacy Retail",
+                        "type": "RETAILER",
+                        "country": "IN"
+                      },
+                      "qrTokens": [
+                        {
+                          "id": "66666666-6666-4666-8666-666666666601",
+                          "status": "ACTIVE",
+                          "expiresAt": "2028-01-10T08:00:00.000Z",
+                          "scanCount": 12,
+                          "lastScanAt": "2026-02-10T10:30:00.000Z"
+                        }
+                      ]
+                    },
+                    "event": {
+                      "id": "88888888-8888-4888-8888-888888888802",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "type": "TRANSFER_CANCELLED",
+                      "actorUserId": "22222222-2222-4222-8222-222222222201",
+                      "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                      "fromStatus": "ACTIVE",
+                      "toStatus": "IN_TRANSIT",
+                      "locationText": "Pune Dispatch Bay",
+                      "latitude": null,
+                      "longitude": null,
+                      "metadata": {
+                        "toOrgId": "11111111-1111-4111-8111-111111111102"
+                      },
+                      "seq": 2,
+                      "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                      "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "merkleRoot": null,
+                      "occurredAt": "2026-02-02T07:30:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1349,7 +2851,72 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "batch": {
+                      "id": "44444444-4444-4444-8444-444444444401",
+                      "batchNumber": "BATCH-2026-001",
+                      "productId": "33333333-3333-4333-8333-333333333301",
+                      "quantity": 5000,
+                      "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                      "expiryDate": "2028-01-10T08:00:00.000Z",
+                      "status": "SOLD",
+                      "stage": "AT_RETAILER",
+                      "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                      "recallReason": null,
+                      "createdAt": "2026-01-10T08:00:00.000Z",
+                      "updatedAt": "2026-01-18T10:00:00.000Z",
+                      "product": {
+                        "id": "33333333-3333-4333-8333-333333333301",
+                        "productCode": "PRD-APEX0001",
+                        "name": "Paracetamol 500mg Tablets",
+                        "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                        "brand": "ApexRelief"
+                      },
+                      "currentHolder": {
+                        "id": "11111111-1111-4111-8111-111111111104",
+                        "name": "CareFirst Pharmacy Retail",
+                        "type": "RETAILER",
+                        "country": "IN"
+                      },
+                      "qrTokens": [
+                        {
+                          "id": "66666666-6666-4666-8666-666666666601",
+                          "status": "ACTIVE",
+                          "expiresAt": "2028-01-10T08:00:00.000Z",
+                          "scanCount": 12,
+                          "lastScanAt": "2026-02-10T10:30:00.000Z"
+                        }
+                      ]
+                    },
+                    "event": {
+                      "id": "88888888-8888-4888-8888-888888888802",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "type": "SOLD",
+                      "actorUserId": "22222222-2222-4222-8222-222222222201",
+                      "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                      "fromStatus": "ACTIVE",
+                      "toStatus": "SOLD",
+                      "locationText": "Pune Dispatch Bay",
+                      "latitude": null,
+                      "longitude": null,
+                      "metadata": {
+                        "buyerActor": "CUSTOMER",
+                        "note": "Counter sale"
+                      },
+                      "seq": 2,
+                      "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                      "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "merkleRoot": null,
+                      "occurredAt": "2026-02-02T07:30:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1388,7 +2955,72 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "batch": {
+                      "id": "44444444-4444-4444-8444-444444444401",
+                      "batchNumber": "BATCH-2026-001",
+                      "productId": "33333333-3333-4333-8333-333333333301",
+                      "quantity": 5000,
+                      "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                      "expiryDate": "2028-01-10T08:00:00.000Z",
+                      "status": "RECALLED",
+                      "stage": "AT_RETAILER",
+                      "currentHolderId": "11111111-1111-4111-8111-111111111104",
+                      "recallReason": "Quality deviation detected during stability testing",
+                      "createdAt": "2026-01-10T08:00:00.000Z",
+                      "updatedAt": "2026-01-18T10:00:00.000Z",
+                      "product": {
+                        "id": "33333333-3333-4333-8333-333333333301",
+                        "productCode": "PRD-APEX0001",
+                        "name": "Paracetamol 500mg Tablets",
+                        "manufacturerId": "11111111-1111-4111-8111-111111111101",
+                        "brand": "ApexRelief"
+                      },
+                      "currentHolder": {
+                        "id": "11111111-1111-4111-8111-111111111104",
+                        "name": "CareFirst Pharmacy Retail",
+                        "type": "RETAILER",
+                        "country": "IN"
+                      },
+                      "qrTokens": [
+                        {
+                          "id": "66666666-6666-4666-8666-666666666601",
+                          "status": "ACTIVE",
+                          "expiresAt": "2028-01-10T08:00:00.000Z",
+                          "scanCount": 12,
+                          "lastScanAt": "2026-02-10T10:30:00.000Z"
+                        }
+                      ]
+                    },
+                    "event": {
+                      "id": "88888888-8888-4888-8888-888888888802",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "type": "RECALLED",
+                      "actorUserId": "22222222-2222-4222-8222-222222222201",
+                      "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                      "fromStatus": "ACTIVE",
+                      "toStatus": "RECALLED",
+                      "locationText": "Pune Dispatch Bay",
+                      "latitude": null,
+                      "longitude": null,
+                      "metadata": {
+                        "toOrgId": "11111111-1111-4111-8111-111111111102"
+                      },
+                      "seq": 2,
+                      "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                      "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "merkleRoot": null,
+                      "occurredAt": "2026-02-02T07:30:00.000Z"
+                    },
+                    "revokedQrCount": 1
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1427,7 +3059,35 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "event": {
+                      "id": "88888888-8888-4888-8888-888888888802",
+                      "batchId": "44444444-4444-4444-8444-444444444402",
+                      "type": "STORED",
+                      "actorUserId": "22222222-2222-4222-8222-222222222201",
+                      "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                      "fromStatus": "ACTIVE",
+                      "toStatus": "IN_TRANSIT",
+                      "locationText": "Pune Dispatch Bay",
+                      "latitude": null,
+                      "longitude": null,
+                      "metadata": {
+                        "toOrgId": "11111111-1111-4111-8111-111111111102"
+                      },
+                      "seq": 2,
+                      "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                      "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                      "merkleRoot": null,
+                      "occurredAt": "2026-02-02T07:30:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1444,10 +3104,73 @@
     "/api/v1/custody/events": {
       "get": {
         "operationId": "CustodyController_listEvents",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "batchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "88888888-8888-4888-8888-888888888802",
+                        "batchId": "44444444-4444-4444-8444-444444444402",
+                        "type": "TRANSFER_INITIATED",
+                        "actorUserId": "22222222-2222-4222-8222-222222222201",
+                        "actorOrgId": "11111111-1111-4111-8111-111111111101",
+                        "fromStatus": "ACTIVE",
+                        "toStatus": "IN_TRANSIT",
+                        "locationText": "Pune Dispatch Bay",
+                        "latitude": null,
+                        "longitude": null,
+                        "metadata": {
+                          "toOrgId": "11111111-1111-4111-8111-111111111102"
+                        },
+                        "seq": 2,
+                        "hash": "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+                        "prevHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+                        "merkleRoot": null,
+                        "occurredAt": "2026-02-02T07:30:00.000Z"
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 4,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1476,6 +3199,65 @@
         ],
         "responses": {
           "200": {
+            "schema": {
+              "example": {
+                "authentic": true,
+                "reason": null,
+                "product": {
+                  "productCode": "PRD-APEX0001",
+                  "name": "Paracetamol 500mg Tablets",
+                  "brand": "ApexRelief",
+                  "category": "Pharmaceuticals"
+                },
+                "batch": {
+                  "batchNumber": "BATCH-2026-001",
+                  "manufacturingDate": "2026-01-10T08:00:00.000Z",
+                  "expiryDate": "2028-01-10T08:00:00.000Z",
+                  "stage": "AT_RETAILER",
+                  "status": "ACTIVE"
+                },
+                "manufacturer": {
+                  "name": "Apex BioPharma Labs",
+                  "country": "IN"
+                },
+                "journey": [
+                  {
+                    "type": "BATCH_CREATED",
+                    "orgType": "MANUFACTURER",
+                    "orgName": "Apex BioPharma Labs",
+                    "locationText": "Pune Manufacturing Plant",
+                    "occurredAt": "2026-01-10T09:00:00.000Z"
+                  },
+                  {
+                    "type": "TRANSFER_ACCEPTED",
+                    "orgType": "DISTRIBUTOR",
+                    "orgName": "SwiftMed Distribution Pvt Ltd",
+                    "locationText": "Mumbai Logistics Hub",
+                    "occurredAt": "2026-01-12T11:30:00.000Z"
+                  },
+                  {
+                    "type": "TRANSFER_ACCEPTED",
+                    "orgType": "WAREHOUSE",
+                    "orgName": "Central ColdChain Warehouse",
+                    "locationText": "Bengaluru Cold Storage",
+                    "occurredAt": "2026-01-15T14:15:00.000Z"
+                  },
+                  {
+                    "type": "TRANSFER_ACCEPTED",
+                    "orgType": "RETAILER",
+                    "orgName": "CareFirst Pharmacy Retail",
+                    "locationText": "Chennai Flagship Pharmacy",
+                    "occurredAt": "2026-01-18T10:00:00.000Z"
+                  }
+                ],
+                "anchored": {
+                  "merkleRoot": "0xa4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+                  "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+                  "polygonScanUrl": null
+                },
+                "scans": 13
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -1498,7 +3280,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "status": "ok",
+                    "timestamp": "2026-12-24T08:30:00.000Z"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Public verification service health indicator",
@@ -1513,7 +3305,19 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Process is alive"
+            "description": "Process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "status": "ok",
+                    "service": "supply-chain-api",
+                    "uptimeSeconds": 1842,
+                    "timestamp": "2026-12-24T08:30:00.000Z"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Liveness probe",
@@ -1528,10 +3332,38 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Service is ready"
+            "description": "Service is ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "status": "ready",
+                    "database": "up",
+                    "databaseError": null,
+                    "chainMode": "mock",
+                    "workflowMode": "linear",
+                    "timestamp": "2026-12-24T08:30:00.000Z"
+                  }
+                }
+              }
+            }
           },
           "503": {
-            "description": "Service dependency unavailable"
+            "description": "Service dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "status": "not_ready",
+                    "database": "down",
+                    "databaseError": "Can't reach database server",
+                    "chainMode": "mock",
+                    "workflowMode": "linear",
+                    "timestamp": "2026-12-24T08:30:00.000Z"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Readiness probe checking PostgreSQL connectivity",
@@ -1575,10 +3407,12 @@
         "type": "object",
         "properties": {
           "valid": {
-            "type": "boolean"
+            "type": "boolean",
+            "example": true
           },
           "checkedEvents": {
-            "type": "number"
+            "type": "number",
+            "example": 4
           },
           "brokenAtSeq": {
             "type": "number"
@@ -1596,71 +3430,91 @@
         "type": "object",
         "properties": {
           "batchId": {
-            "type": "string"
+            "type": "string",
+            "example": "44444444-4444-4444-8444-444444444401"
           },
           "anchored": {
-            "type": "boolean"
+            "type": "boolean",
+            "example": true
           },
           "anchorId": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "77777777-7777-4777-8777-777777777701"
           },
           "eventId": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "88888888-8888-4888-8888-888888888804"
           },
           "seq": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "example": 4
           },
           "payloadHash": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3"
           },
           "leafHash": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "0x111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000"
           },
           "leafIndex": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "example": 3
           },
           "merkleRoot": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "0xa4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a"
           },
           "proof": {
+            "example": [
+              "0x9999888877776666555544443333222211110000aaaabbbbccccddddeeeeffff",
+              "0xaaaa1111bbbb2222cccc3333dddd4444eeee5555ffff66660000777788889999"
+            ],
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "verifiedLocally": {
-            "type": "boolean"
+            "type": "boolean",
+            "example": true
           },
           "txHash": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e"
           },
           "blockNumber": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "example": 1001
           },
           "chainId": {
-            "type": "object",
-            "nullable": true
+            "type": "number",
+            "nullable": true,
+            "example": 31337
           },
           "contractAddr": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "0x000000000000000000000000000000000000dEaD"
           },
           "polygonScanUrl": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": null
           },
           "anchoredAt": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "2026-01-18T10:05:00.000Z"
           }
         },
         "required": [
@@ -1729,13 +3583,16 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "example": "22222222-2222-4222-8222-222222222201"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "example": "manufacturer@supplychain.local"
           },
           "fullName": {
-            "type": "string"
+            "type": "string",
+            "example": "Asha Mehta"
           },
           "role": {
             "type": "string",
@@ -1745,18 +3602,28 @@
               "WAREHOUSE",
               "RETAILER",
               "ADMIN"
-            ]
+            ],
+            "example": "MANUFACTURER"
           },
           "organizationId": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "11111111-1111-4111-8111-111111111101"
           },
           "organization": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "example": {
+              "id": "11111111-1111-4111-8111-111111111101",
+              "name": "Apex BioPharma Labs",
+              "type": "MANUFACTURER",
+              "status": "APPROVED",
+              "country": "IN"
+            }
           },
           "csrfToken": {
-            "type": "string"
+            "type": "string",
+            "example": "vK7n2Qm9xR4pL8sT1wY6bC3dF5gH0jN2"
           }
         },
         "required": [
@@ -1836,10 +3703,12 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "example": "11111111-1111-4111-8111-111111111101"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "example": "Apex BioPharma Labs"
           },
           "type": {
             "type": "string",
@@ -1848,7 +3717,8 @@
               "DISTRIBUTOR",
               "WAREHOUSE",
               "RETAILER"
-            ]
+            ],
+            "example": "MANUFACTURER"
           },
           "status": {
             "type": "string",
@@ -1856,22 +3726,27 @@
               "PENDING",
               "APPROVED",
               "SUSPENDED"
-            ]
+            ],
+            "example": "APPROVED"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "example": "org-mfg@supplychain.local"
           },
           "phone": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "+91-20-5555-0101"
           },
           "address": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "Plot 14, Hinjawadi Phase II, Pune"
           },
           "country": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "IN"
           }
         },
         "required": [
@@ -1890,17 +3765,17 @@
             "example": "Acme Pharma Labs Pvt Ltd"
           },
           "phone": {
-            "type": "object",
+            "type": "string",
             "example": "+91-22-5555-0199",
             "nullable": true
           },
           "address": {
-            "type": "object",
+            "type": "string",
             "example": "Plot 14, MIDC, Mumbai",
             "nullable": true
           },
           "country": {
-            "type": "object",
+            "type": "string",
             "example": "IN",
             "nullable": true
           }
@@ -1971,23 +3846,23 @@
             "example": "Paracetamol 500mg Tablets"
           },
           "brand": {
-            "type": "object",
-            "example": "AcmeRelief",
+            "type": "string",
+            "example": "ApexRelief",
             "nullable": true
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "example": "Blister pack of 10 tablets",
             "nullable": true
           },
           "category": {
-            "type": "object",
+            "type": "string",
             "example": "Pharmaceuticals",
             "nullable": true
           },
           "sku": {
-            "type": "object",
-            "example": "ACME-PARA-500",
+            "type": "string",
+            "example": "APEX-PARA-500",
             "nullable": true
           }
         },
@@ -1999,41 +3874,50 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "example": "33333333-3333-4333-8333-333333333301"
           },
           "productCode": {
             "type": "string",
-            "example": "PRD-A1B2C3D4"
+            "example": "PRD-APEX0001"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "example": "Paracetamol 500mg Tablets"
           },
           "brand": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "ApexRelief"
           },
           "description": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "GMP-certified analgesic blister pack (10x10 tablets)."
           },
           "category": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "Pharmaceuticals"
           },
           "sku": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "APEX-PARA-500"
           },
           "imageKey": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": null
           },
           "imageUrl": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": null
           },
           "manufacturerId": {
-            "type": "string"
+            "type": "string",
+            "example": "11111111-1111-4111-8111-111111111101"
           }
         },
         "required": [
@@ -2051,20 +3935,24 @@
             "example": "Paracetamol 500mg Film-Coated"
           },
           "brand": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "ApexRelief"
           },
           "description": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "Updated pack description"
           },
           "category": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "Pharmaceuticals"
           },
           "sku": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": "APEX-PARA-500"
           }
         }
       },
@@ -2109,22 +3997,28 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "example": "44444444-4444-4444-8444-444444444401"
           },
           "batchNumber": {
-            "type": "string"
+            "type": "string",
+            "example": "BATCH-2026-001"
           },
           "productId": {
-            "type": "string"
+            "type": "string",
+            "example": "33333333-3333-4333-8333-333333333301"
           },
           "quantity": {
-            "type": "number"
+            "type": "number",
+            "example": 5000
           },
           "manufacturingDate": {
-            "type": "string"
+            "type": "string",
+            "example": "2026-01-10T08:00:00.000Z"
           },
           "expiryDate": {
-            "type": "string"
+            "type": "string",
+            "example": "2028-01-10T08:00:00.000Z"
           },
           "status": {
             "type": "string",
@@ -2133,18 +4027,21 @@
               "IN_TRANSIT",
               "SOLD",
               "RECALLED"
-            ]
+            ],
+            "example": "ACTIVE"
           },
           "stage": {
             "type": "string",
-            "example": "AT_MANUFACTURER"
+            "example": "AT_RETAILER"
           },
           "currentHolderId": {
-            "type": "string"
+            "type": "string",
+            "example": "11111111-1111-4111-8111-111111111104"
           },
           "recallReason": {
-            "type": "object",
-            "nullable": true
+            "type": "string",
+            "nullable": true,
+            "example": null
           }
         },
         "required": [
@@ -2298,7 +4195,8 @@
         "type": "object",
         "properties": {
           "authentic": {
-            "type": "boolean"
+            "type": "boolean",
+            "example": true
           },
           "reason": {
             "type": "string",
@@ -2310,21 +4208,69 @@
               "RECALLED",
               "BAD_VERSION"
             ],
-            "nullable": true
+            "nullable": true,
+            "example": null
           },
           "product": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "example": {
+              "productCode": "PRD-APEX0001",
+              "name": "Paracetamol 500mg Tablets",
+              "brand": "ApexRelief",
+              "category": "Pharmaceuticals"
+            }
           },
           "batch": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "example": {
+              "batchNumber": "BATCH-2026-001",
+              "manufacturingDate": "2026-01-10T08:00:00.000Z",
+              "expiryDate": "2028-01-10T08:00:00.000Z",
+              "stage": "AT_RETAILER",
+              "status": "ACTIVE"
+            }
           },
           "manufacturer": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "example": {
+              "name": "Apex BioPharma Labs",
+              "country": "IN"
+            }
           },
           "journey": {
+            "example": [
+              {
+                "type": "BATCH_CREATED",
+                "orgType": "MANUFACTURER",
+                "orgName": "Apex BioPharma Labs",
+                "locationText": "Pune Manufacturing Plant",
+                "occurredAt": "2026-01-10T09:00:00.000Z"
+              },
+              {
+                "type": "TRANSFER_ACCEPTED",
+                "orgType": "DISTRIBUTOR",
+                "orgName": "SwiftMed Distribution Pvt Ltd",
+                "locationText": "Mumbai Logistics Hub",
+                "occurredAt": "2026-01-12T11:30:00.000Z"
+              },
+              {
+                "type": "TRANSFER_ACCEPTED",
+                "orgType": "WAREHOUSE",
+                "orgName": "Central ColdChain Warehouse",
+                "locationText": "Bengaluru Cold Storage",
+                "occurredAt": "2026-01-15T14:15:00.000Z"
+              },
+              {
+                "type": "TRANSFER_ACCEPTED",
+                "orgType": "RETAILER",
+                "orgName": "CareFirst Pharmacy Retail",
+                "locationText": "Chennai Flagship Pharmacy",
+                "occurredAt": "2026-01-18T10:00:00.000Z"
+              }
+            ],
             "type": "array",
             "items": {
               "type": "object"
@@ -2332,10 +4278,16 @@
           },
           "anchored": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "example": {
+              "merkleRoot": "0xa4b8f19c2d6e7f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a",
+              "txHash": "0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e",
+              "polygonScanUrl": null
+            }
           },
           "scans": {
-            "type": "number"
+            "type": "number",
+            "example": 13
           }
         },
         "required": [

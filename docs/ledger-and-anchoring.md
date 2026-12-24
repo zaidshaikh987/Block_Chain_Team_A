@@ -4,7 +4,7 @@ Implementation references:
 - Hash chain: [hash-chain.ts](../apps/api/src/modules/ledger/hash-chain.ts)
 - Merkle tree: [merkle.ts](../apps/api/src/modules/ledger/merkle.ts)
 - Anchoring worker: [anchoring.service.ts](../apps/api/src/modules/anchoring/anchoring.service.ts)
-- Smart contract: [SupplyChainLedger.sol](../contracts/contracts/SupplyChainLedger.sol)
+- Smart contract: [SupplyChainLedger.sol](../contracts/src/SupplyChainLedger.sol)
 
 ---
 

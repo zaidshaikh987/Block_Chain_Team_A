@@ -65,13 +65,13 @@ export class UpdateMyOrgDto {
   @ApiPropertyOptional({ example: 'Acme Pharma Labs Pvt Ltd' })
   name?: string;
 
-  @ApiPropertyOptional({ example: '+91-22-5555-0199', nullable: true })
+  @ApiPropertyOptional({ type: String, example: '+91-22-5555-0199', nullable: true })
   phone?: string | null;
 
-  @ApiPropertyOptional({ example: 'Plot 14, MIDC, Mumbai', nullable: true })
+  @ApiPropertyOptional({ type: String, example: 'Plot 14, MIDC, Mumbai', nullable: true })
   address?: string | null;
 
-  @ApiPropertyOptional({ example: 'IN', nullable: true })
+  @ApiPropertyOptional({ type: String, example: 'IN', nullable: true })
   country?: string | null;
 }
 
@@ -94,27 +94,27 @@ export class UpdateUserActiveDto {
 }
 
 export class OrganizationResponseDto {
-  @ApiProperty()
+  @ApiProperty({ example: '11111111-1111-4111-8111-111111111101' })
   id!: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Apex BioPharma Labs' })
   name!: string;
 
-  @ApiProperty({ enum: OrgType })
+  @ApiProperty({ enum: OrgType, example: OrgType.MANUFACTURER })
   type!: OrgType;
 
-  @ApiProperty({ enum: OrgStatus })
+  @ApiProperty({ enum: OrgStatus, example: OrgStatus.APPROVED })
   status!: OrgStatus;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'org-mfg@supplychain.local' })
   email!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: '+91-20-5555-0101' })
   phone!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'Plot 14, Hinjawadi Phase II, Pune' })
   address!: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'IN' })
   country!: string | null;
 }
