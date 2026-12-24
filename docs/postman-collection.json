@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "Supply Chain Tracking System API v1",
+    "description": "Team E Capstone REST API (SRS v1.0 XMEGA). Login stores cookies (at, rt, csrf) automatically; copy csrf cookie into {{csrfToken}} for mutating requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "batchId", "value": "44444444-4444-4444-8444-444444444401" },
+    { "key": "productId", "value": "33333333-3333-4333-8333-333333333301" },
+    { "key": "transferId", "value": "" },
+    { "key": "qrPayload", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        { "name": "Liveness", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Readiness", "request": { "method": "GET", "url": "{{baseUrl}}/health/ready" } }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Organization",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ops@newmfg.example\",\n  \"password\": \"K9#mV2!pL7@qX4\",\n  \"fullName\": \"New Ops\",\n  \"organizationName\": \"New Mfg Labs\",\n  \"organizationType\": \"MANUFACTURER\",\n  \"country\": \"IN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.csrfToken) pm.collectionVariables.set('csrfToken', body.csrfToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manufacturer@supplychain.local\",\n  \"password\": \"ChangeMe12345!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        { "name": "Me", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organizations & Admin",
+      "item": [
+        { "name": "My Org", "request": { "method": "GET", "url": "{{baseUrl}}/organizations/me" } },
+        { "name": "Approved Directory", "request": { "method": "GET", "url": "{{baseUrl}}/organizations/directory" } },
+        { "name": "List Orgs (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/organizations?page=1&limit=20" } },
+        { "name": "Audit Logs (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/organizations/audit-logs?page=1&limit=20" } },
+        { "name": "Anchors (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/organizations/anchors?page=1&limit=20" } }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vitamin D3 60K\",\n  \"brand\": \"ApexVital\",\n  \"category\": \"Pharmaceuticals\"\n}"
+            }
+          }
+        },
+        { "name": "List Products", "request": { "method": "GET", "url": "{{baseUrl}}/products" } },
+        { "name": "Get Product", "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productId}}" } }
+      ]
+    },
+    {
+      "name": "Batches & QR",
+      "item": [
+        { "name": "List Batches", "request": { "method": "GET", "url": "{{baseUrl}}/batches" } },
+        { "name": "Batch History", "request": { "method": "GET", "url": "{{baseUrl}}/batches/{{batchId}}/history" } },
+        { "name": "QR PNG", "request": { "method": "GET", "url": "{{baseUrl}}/batches/{{batchId}}/qr.png" } },
+        { "name": "QR SVG", "request": { "method": "GET", "url": "{{baseUrl}}/batches/{{batchId}}/qr.svg" } },
+        {
+          "name": "Rotate QR",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/batches/{{batchId}}/qr/rotate"
+          }
+        },
+        {
+          "name": "Revoke QR",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/batches/{{batchId}}/qr/revoke"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Custody",
+      "item": [
+        {
+          "name": "Initiate Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/custody/transfers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchId\": \"{{batchId}}\",\n  \"toOrgId\": \"11111111-1111-4111-8111-111111111102\",\n  \"locationText\": \"Pune Dispatch\"\n}"
+            }
+          }
+        },
+        { "name": "Incoming Transfers", "request": { "method": "GET", "url": "{{baseUrl}}/custody/transfers?incoming=true" } },
+        {
+          "name": "Accept Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/custody/transfers/{{transferId}}/accept",
+            "body": { "mode": "raw", "raw": "{ \"locationText\": \"Mumbai Hub\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ledger",
+      "item": [
+        { "name": "Verify Hash Chain", "request": { "method": "GET", "url": "{{baseUrl}}/ledger/batches/{{batchId}}/verify" } },
+        { "name": "Merkle Proof", "request": { "method": "GET", "url": "{{baseUrl}}/ledger/batches/{{batchId}}/proof" } }
+      ]
+    },
+    {
+      "name": "Public Verification",
+      "item": [
+        { "name": "Verify QR Payload", "request": { "method": "GET", "url": "{{baseUrl}}/public/verify/{{qrPayload}}" } },
+        { "name": "Public Health", "request": { "method": "GET", "url": "{{baseUrl}}/public/health" } }
+      ]
+    }
+  ]
+}
