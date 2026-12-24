@@ -1,0 +1,50 @@
+{
+  "name": "supply-chain-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blockchain-Based Supply Chain Tracking System — Backend Monorepo (Team E, SRS v1.0 XMEGA)",
+  "workspaces": [
+    "apps/api",
+    "packages/contracts",
+    "contracts"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "setup": "npm install && npm run prisma:generate && npm run prisma:migrate && npm run seed && npm run contracts:compile",
+    "dev": "npm --workspace=apps/api run start:dev",
+    "build": "npm --workspace=apps/api run build && npm --workspace=contracts run compile && npm --workspace=packages/contracts run build",
+    "lint": "eslint \"apps/api/src/**/*.ts\" \"apps/api/test/**/*.ts\" \"packages/contracts/src/**/*.ts\" \"contracts/scripts/**/*.ts\" \"contracts/test/**/*.ts\"",
+    "format": "prettier --write \"apps/api/{src,test}/**/*.ts\" \"packages/contracts/src/**/*.ts\" \"contracts/{scripts,test}/**/*.ts\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"apps/api/{src,test}/**/*.ts\" \"packages/contracts/src/**/*.ts\" \"contracts/{scripts,test}/**/*.ts\"",
+    "typecheck": "npm --workspace=apps/api run typecheck && npm --workspace=packages/contracts run typecheck && npm --workspace=contracts run typecheck",
+    "test": "npm --workspace=apps/api run test && npm --workspace=contracts run test",
+    "test:unit": "npm --workspace=apps/api run test:unit",
+    "test:e2e": "npm --workspace=apps/api run test:e2e",
+    "test:cov": "npm --workspace=apps/api run test:cov",
+    "test:contracts": "npm --workspace=contracts run test",
+    "prisma:generate": "npm --workspace=apps/api run prisma:generate",
+    "prisma:migrate": "npm --workspace=apps/api run prisma:migrate",
+    "prisma:migrate:deploy": "npm --workspace=apps/api run prisma:migrate:deploy",
+    "seed": "npm --workspace=apps/api run seed",
+    "contracts:compile": "npm --workspace=contracts run compile",
+    "contracts:deploy:local": "npm --workspace=contracts run deploy:local",
+    "contracts:deploy:amoy": "npm --workspace=contracts run deploy:amoy",
+    "openapi:gen": "npm --workspace=apps/api run openapi:gen",
+    "contracts:gen": "node scripts/generate-client.mjs",
+    "api:mock": "prism mock apps/api/openapi.json -p 4010 -h 0.0.0.0",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@stoplight/prism-cli": "^5.14.2",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "openapi-typescript": "^7.6.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  }
+}

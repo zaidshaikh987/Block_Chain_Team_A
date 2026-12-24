@@ -1,0 +1,62 @@
+name: supply-chain-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: supplychain
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/01-init-app-role.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d supplychain']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-18T16-25-55Z
+    container_name: sc-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minio12345}
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  hardhat:
+    image: node:22-alpine
+    container_name: sc-hardhat
+    working_dir: /workspace/contracts
+    restart: unless-stopped
+    command: sh -c "npm install && npx hardhat node --hostname 0.0.0.0 --port 8545"
+    ports:
+      - '8545:8545'
+    volumes:
+      - ../contracts:/workspace/contracts
+      - hardhat_node_modules:/workspace/contracts/node_modules
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', '--post-data={"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}', '--header=Content-Type: application/json', 'http://127.0.0.1:8545']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:
+  miniodata:
+  hardhat_node_modules:
