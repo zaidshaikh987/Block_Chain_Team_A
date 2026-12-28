@@ -802,7 +802,9 @@ export function DashboardPage() {
                           {batch.batchNumber}
                         </Link>
                         <StatusPill status={batch.status} className="px-2 py-0.5 text-[11px]" />
-                        <StageBadge stage={batch.stage} className="px-1.5 py-0.5 text-[11px]" />
+                        {batch.stage !== batch.status && (
+                          <StageBadge stage={batch.stage} className="px-1.5 py-0.5 text-[11px]" />
+                        )}
                       </div>
                       <p className="truncate text-xs text-slate-500">
                         {batch.product?.name ?? 'Product'} · Holder:{' '}

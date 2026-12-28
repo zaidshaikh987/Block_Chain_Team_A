@@ -241,7 +241,9 @@ export function BatchesListPage() {
                       <td className="px-3 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <StatusPill status={batch.status} className="text-[11px] px-2 py-0.5" />
-                          <StageBadge stage={batch.stage} className="text-[11px] px-1.5 py-0.5" />
+                          {batch.stage !== batch.status && (
+                            <StageBadge stage={batch.stage} className="text-[11px] px-1.5 py-0.5" />
+                          )}
                         </div>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
