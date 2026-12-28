@@ -69,9 +69,13 @@ export class OrganizationsController {
   @Get('directory')
   @ApiOperation({ summary: 'List approved organizations for transfer target selection' })
   @ApiQuery({ name: 'type', required: false, enum: OrgType })
+  @ApiQuery({ name: 'excludeSelf', required: false, type: Boolean })
   @ApiResponse({ status: 200, schema: { example: API_EXAMPLES.directory } })
-  directory(@Query(new ZodValidationPipe(directoryQuerySchema)) query: DirectoryQuery) {
-    return this.organizationsService.directory(query);
+  directory(
+    @Query(new ZodValidationPipe(directoryQuerySchema)) query: DirectoryQuery,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.organizationsService.directory(query, user);
   }
 
   @Roles(Role.ADMIN)

@@ -1,3 +1,4 @@
+import jsQR from 'jsqr';
 import {
   ArrowRight,
   Camera,
@@ -145,8 +146,10 @@ export function VerifyEntryPage() {
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
+  const [decoderMode, setDecoderMode] = useState<'native' | 'jsqr' | null>(null);
 
   const extracted = useMemo(() => extractQrPayload(input), [input]);
   const looksSignedPayload = useMemo(
@@ -166,26 +169,40 @@ export function VerifyEntryPage() {
       streamRef.current = null;
     }
     setScanning(false);
+    setDecoderMode(null);
   }, []);
 
   useEffect(() => () => stopCamera(), [stopCamera]);
 
+  const handleDecodedValue = useCallback(
+    (raw: string) => {
+      const payload = extractQrPayload(raw);
+      if (payload) {
+        stopCamera();
+        navigate(`/v/${encodeURIComponent(payload)}`);
+      }
+    },
+    [navigate, stopCamera],
+  );
+
   const startCamera = useCallback(async () => {
     setCameraError(null);
-    const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
-    if (!ctor || !navigator.mediaDevices?.getUserMedia) {
+    if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError(
-        'Live QR camera scanning is not supported in this browser. Switch to "Paste Link" to verify immediately.',
+        'Camera access is not available in this browser context. Switch to "Paste Link" to verify immediately.',
       );
       return;
     }
+    const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
+    const useNative = Boolean(ctor);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
       });
       streamRef.current = stream;
+      setDecoderMode(useNative ? 'native' : 'jsqr');
       setScanning(true);
-      const detector = new ctor({ formats: ['qr_code'] });
+      const detector = ctor ? new ctor({ formats: ['qr_code'] }) : null;
 
       window.setTimeout(() => {
         if (videoRef.current) {
@@ -198,23 +215,42 @@ export function VerifyEntryPage() {
         const video = videoRef.current;
         if (!video || video.readyState < 2) return;
         try {
-          const hits = await detector.detect(video);
-          const raw = hits[0]?.rawValue;
-          if (raw) {
-            const payload = extractQrPayload(raw);
-            if (payload) {
-              stopCamera();
-              navigate(`/v/${encodeURIComponent(payload)}`);
+          if (detector) {
+            const hits = await detector.detect(video);
+            const raw = hits[0]?.rawValue;
+            if (raw) {
+              handleDecodedValue(raw);
             }
+            return;
+          }
+          // Cross-browser fallback via jsQR for Firefox / Safari where BarcodeDetector is absent.
+          const canvas = canvasRef.current;
+          if (!canvas || video.videoWidth === 0 || video.videoHeight === 0) return;
+          const targetWidth = Math.min(640, video.videoWidth);
+          const scale = targetWidth / video.videoWidth;
+          const targetHeight = Math.round(video.videoHeight * scale);
+          if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+          }
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return;
+          ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+          const frame = ctx.getImageData(0, 0, targetWidth, targetHeight);
+          const decoded = jsQR(frame.data, frame.width, frame.height, {
+            inversionAttempts: 'attemptBoth',
+          });
+          if (decoded?.data) {
+            handleDecodedValue(decoded.data);
           }
         } catch {
           // Ignore transient frame decode errors
         }
-      }, 450);
+      }, 350);
     } catch {
       setCameraError('Camera access was denied or unavailable. Switch to "Paste Link" instead.');
     }
-  }, [navigate, stopCamera]);
+  }, [handleDecodedValue, stopCamera]);
 
   const handlePasteClipboard = async () => {
     try {
@@ -440,6 +476,12 @@ export function VerifyEntryPage() {
                         muted
                         playsInline
                       />
+                      <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+                      {decoderMode && (
+                        <span className="absolute top-2.5 right-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-medium text-emerald-200 backdrop-blur-xs">
+                          {decoderMode === 'native' ? 'Native detector' : 'jsQR fallback'}
+                        </span>
+                      )}
                       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                         <div className="relative h-44 w-44 rounded-xl border-2 border-white/85 shadow-[0_0_0_999px_rgba(0,0,0,0.45)]">
                           <span className="animate-scan-beam absolute inset-x-1 top-1 h-0.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
@@ -464,8 +506,8 @@ export function VerifyEntryPage() {
                       Point your camera at the batch QR label
                     </p>
                     <p className="mt-1 max-w-xs text-xs text-slate-500">
-                      Uses your browser&apos;s built-in QR detector. Video frames never leave your
-                      device.
+                      Uses native BarcodeDetector when available with a built-in jsQR fallback for
+                      Firefox and Safari. Video frames never leave your device.
                     </p>
                     <Button
                       className="mt-4"

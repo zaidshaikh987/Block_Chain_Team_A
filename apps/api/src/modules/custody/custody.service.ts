@@ -674,8 +674,24 @@ export class CustodyService {
       this.prisma.transfer.count({ where }),
     ]);
 
+    const orgIds = Array.from(
+      new Set(rows.flatMap((row) => [row.fromOrgId, row.toOrgId])),
+    );
+    const orgs =
+      orgIds.length > 0
+        ? await this.prisma.organization.findMany({
+            where: { id: { in: orgIds } },
+            select: { id: true, name: true, type: true, country: true },
+          })
+        : [];
+    const orgMap = new Map(orgs.map((org) => [org.id, org]));
+
     return {
-      data: rows,
+      data: rows.map((row) => ({
+        ...row,
+        fromOrg: orgMap.get(row.fromOrgId) ?? null,
+        toOrg: orgMap.get(row.toOrgId) ?? null,
+      })),
       meta: buildPaginationMeta(query.page, query.limit, total),
     };
   }

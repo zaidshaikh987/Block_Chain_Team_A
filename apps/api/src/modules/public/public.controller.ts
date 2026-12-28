@@ -13,6 +13,9 @@ class PublicVerificationDto {
   @ApiPropertyOptional({ enum: PUBLIC_VERIFY_REASONS, nullable: true, example: null })
   reason!: string | null;
 
+  @ApiPropertyOptional({ type: String, nullable: true, example: null })
+  recallReason!: string | null;
+
   @ApiPropertyOptional({
     type: Object,
     nullable: true,

@@ -248,6 +248,11 @@ export function PublicVerifyPage() {
                       This batch has been flagged for recall. Return the sealed product to your
                       retailer or contact the manufacturer immediately.
                     </p>
+                    {data.recallReason && (
+                      <p className="mt-1.5 rounded-md border border-red-200 bg-white/80 px-2.5 py-1.5 text-xs font-medium text-red-950">
+                        Recall notice: {data.recallReason}
+                      </p>
+                    )}
                   </div>
                 </div>
               </section>

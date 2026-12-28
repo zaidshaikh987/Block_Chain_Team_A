@@ -148,9 +148,16 @@ describe('QrService', () => {
       authentic: false,
       reason: 'EXPIRED',
     });
-    expect(await makeQrService({ ...baseRow, batch: { ...baseRow.batch, status: BatchStatus.RECALLED } }).service.verifyPublicPayload(bundle.signedPayload)).toMatchObject({
+    expect(
+      await makeQrService({
+        ...baseRow,
+        status: QrStatus.REVOKED,
+        batch: { ...baseRow.batch, status: BatchStatus.RECALLED, recallReason: 'Quality deviation' },
+      }).service.verifyPublicPayload(bundle.signedPayload),
+    ).toMatchObject({
       authentic: false,
       reason: 'RECALLED',
+      recallReason: 'Quality deviation',
     });
   });
 

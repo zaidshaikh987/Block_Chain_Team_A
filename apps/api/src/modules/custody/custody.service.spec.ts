@@ -101,6 +101,9 @@ function makeDeps(overrides: {
     user: {
       findMany: vi.fn().mockResolvedValue([{ email: 'notify@test.local' }]),
     },
+    organization: {
+      findMany: vi.fn().mockResolvedValue([]),
+    },
     transfer: {
       findMany: vi.fn().mockResolvedValue([]),
       count: vi.fn().mockResolvedValue(0),

@@ -77,3 +77,9 @@ Logged explicitly per project governance:
 | `GET /organizations/directory` | Exposes minimal `{ id, name, type, country }` of `APPROVED` organizations so authenticated holders can select valid transfer targets without granting `ADMIN` list privileges. |
 | `GET /products/:id` presigned `imageUrl` | Returns short-lived (15 min) presigned S3/MinIO GET URLs when a product has an uploaded image. |
 | `CHAIN_MODE=mock` | Enables offline development, deterministic CI testing, and local verification of the entire Merkle + anchoring pipeline without testnet funds. |
+| `GET /organizations/users` & `/admin/users` console | Lets `ADMIN` list, search, filter, and manage all platform accounts (including org-less `ADMIN` accounts) from a dedicated console. |
+| `GET /organizations/directory?excludeSelf=true` & transfer org summaries | Prevents self-selection in transfer modals and embeds `{ fromOrg, toOrg }` summaries directly in `GET /custody/transfers`. |
+| Role-tailored analytics charts & KPI strips | Client-side visual summaries on dashboards and list views derived strictly from existing scoped API responses (no extra business logic or ML). |
+| Public landing carousel & studio product photos | Static editorial photography illustrating the 5-stage supply-chain journey and local demo product cards when S3/MinIO is offline. |
+| Print Label / Print Certificate controls | Browser print stylesheets allowing organizations to print batch QR labels and consumers to print verification certificates. |
+| Cross-browser `jsQR` camera fallback | Ensures live QR scanning works in Firefox and Safari where native `BarcodeDetector` is unavailable, processing frames purely client-side. |

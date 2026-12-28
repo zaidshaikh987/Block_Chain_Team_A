@@ -313,11 +313,12 @@ export class BatchesService {
       return;
     }
     if (
+      user.role === Role.MANUFACTURER &&
       user.orgId &&
-      (batch.currentHolderId === user.orgId || batch.product.manufacturerId === user.orgId)
+      batch.product.manufacturerId === user.orgId
     ) {
       return;
     }
-    throw AppError.forbidden('Only the owning manufacturer, current holder, or admin may manage QR tokens');
+    throw AppError.forbidden('Only the owning manufacturer or admin may manage QR tokens');
   }
 }

@@ -113,6 +113,7 @@ export interface ApiErrorBody {
 export interface PublicVerificationResponse {
   authentic: boolean;
   reason: PublicVerifyReason | null;
+  recallReason?: string | null;
   product: {
     productCode: string;
     name: string;

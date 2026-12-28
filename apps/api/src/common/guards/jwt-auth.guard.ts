@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';
 import { AppConfigService } from '../../config/app-config.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { ALLOW_PENDING_KEY, IS_PUBLIC_KEY } from '../decorators/auth.decorators';
+import { ALLOW_PENDING_KEY, IS_PUBLIC_KEY, IS_SKIP_JWT_KEY } from '../decorators/auth.decorators';
 import { AppError } from '../errors/app-error';
 import { AccessTokenPayload, AuthRequest } from '../types/auth-user';
 
@@ -21,7 +21,11 @@ export class JwtAuthGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic) {
+    const skipJwt = this.reflector.getAllAndOverride<boolean>(IS_SKIP_JWT_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic || skipJwt) {
       return true;
     }
 

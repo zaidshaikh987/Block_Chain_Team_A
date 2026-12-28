@@ -98,7 +98,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Rotate refresh token and reissue access cookie */
+        /** Rotate refresh token and reissue access cookie (requires CSRF header) */
         post: operations["AuthController_refresh"];
         delete?: never;
         options?: never;
@@ -1103,6 +1103,8 @@ export interface components {
              * @enum {string|null}
              */
             reason?: "UNKNOWN_TOKEN" | "BAD_SIGNATURE" | "EXPIRED" | "REVOKED" | "RECALLED" | "BAD_VERSION" | null;
+            /** @example null */
+            recallReason?: string | null;
             /**
              * @example {
              *       "productCode": "PRD-APEX0001",
@@ -1483,6 +1485,7 @@ export interface operations {
     OrganizationsController_directory: {
         parameters: {
             query?: {
+                excludeSelf?: boolean;
                 type?: "MANUFACTURER" | "DISTRIBUTOR" | "WAREHOUSE" | "RETAILER";
             };
             header?: never;

@@ -7,6 +7,7 @@ import {
   CurrentUser,
   Public,
   SkipCsrf,
+  SkipJwt,
 } from '../../common/decorators/auth.decorators';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthenticatedUser } from '../../common/types/auth-user';
@@ -76,10 +77,10 @@ export class AuthController {
     return { ...result.user, csrfToken: result.cookies.csrfToken };
   }
 
-  @Public()
+  @SkipJwt()
   @HttpCode(HttpStatus.OK)
   @Post('refresh')
-  @ApiOperation({ summary: 'Rotate refresh token and reissue access cookie' })
+  @ApiOperation({ summary: 'Rotate refresh token and reissue access cookie (requires CSRF header)' })
   @ApiCookieAuth('rt')
   @ApiResponse({ status: 200, type: AuthUserResponseDto, schema: { example: API_EXAMPLES.authUser } })
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {

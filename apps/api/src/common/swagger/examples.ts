@@ -410,6 +410,18 @@ export const API_EXAMPLES = {
         expiresAt: '2026-12-27T12:00:00.000Z',
         createdAt: '2026-12-24T12:00:00.000Z',
         resolvedAt: null,
+        fromOrg: {
+          id: '11111111-1111-4111-8111-111111111101',
+          name: 'Apex BioPharma Labs',
+          type: 'MANUFACTURER',
+          country: 'IN',
+        },
+        toOrg: {
+          id: '11111111-1111-4111-8111-111111111102',
+          name: 'SwiftMed Distribution Pvt Ltd',
+          type: 'DISTRIBUTOR',
+          country: 'IN',
+        },
         batch: {
           id: '44444444-4444-4444-8444-444444444402',
           batchNumber: 'BATCH-2026-002',
@@ -508,6 +520,7 @@ export const API_EXAMPLES = {
   publicVerifyAuthentic: {
     authentic: true,
     reason: null,
+    recallReason: null,
     product: {
       productCode: 'PRD-APEX0001',
       name: 'Paracetamol 500mg Tablets',

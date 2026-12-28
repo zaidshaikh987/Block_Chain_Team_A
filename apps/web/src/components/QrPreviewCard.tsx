@@ -44,16 +44,11 @@ export function QrPreviewCard({
   const isRecalled = batch.status === 'RECALLED';
   const activeQr = batch.qrTokens?.[0] ?? null;
 
-  // Per docs/frontend/05-role-navigation.md & DIV-01:
-  // RETAILER NEVER sees QR rotation or revocation!
+  // Restricted to ADMIN and owning MANUFACTURER (matches hardened backend assertCanManageQr / DIV-01).
   const isAdmin = user?.role === 'ADMIN';
   const isOwnerManufacturer =
     user?.role === 'MANUFACTURER' && batch.product?.manufacturerId === user.organizationId;
-  const isNonRetailerHolder =
-    (user?.role === 'DISTRIBUTOR' || user?.role === 'WAREHOUSE') &&
-    batch.currentHolderId === user.organizationId;
-  const canManageQr =
-    !isRecalled && (isAdmin || isOwnerManufacturer || isNonRetailerHolder);
+  const canManageQr = !isRecalled && (isAdmin || isOwnerManufacturer);
 
   const loadQr = useCallback(async () => {
     setLoading(true);

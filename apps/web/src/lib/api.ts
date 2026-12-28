@@ -274,6 +274,8 @@ export interface TransferRecord {
   expiresAt: string;
   createdAt: string;
   resolvedAt: string | null;
+  fromOrg?: DirectoryOrg | null;
+  toOrg?: DirectoryOrg | null;
   batch?: {
     id: string;
     batchNumber: string;

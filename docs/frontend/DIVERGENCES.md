@@ -4,11 +4,8 @@ Every item below is a confirmed difference between the frontend handoff brief (o
 
 ---
 
-### DIV-01 — `RETAILER` Can Currently Rotate/Revoke QR Codes via API
-- **Brief says:** "`RETAILER` never sees QR rotation."
-- **Code does:** [batches.service.ts](../../apps/api/src/modules/batches/batches.service.ts#L304-L322) (`assertCanManageQr`) allows `ADMIN`, `batch.product.manufacturerId === user.orgId`, **or `batch.currentHolderId === user.orgId`** — so a `RETAILER` holding a batch can call `POST /batches/:id/qr/rotate` and `POST /batches/:id/qr/revoke` without receiving `403`.
-- **Frontend guidance:** Keep QR Rotate/Revoke hidden for `RETAILER` (and `DISTRIBUTOR`/`WAREHOUSE` if desired).
-- **Smallest backend change:** Restrict `assertCanManageQr` to `user.role === Role.ADMIN || (user.role === Role.MANUFACTURER && batch.product.manufacturerId === user.orgId)`.
+### DIV-01 — `RETAILER` QR Rotation/Revocation Guard *(Resolved)*
+- **Status:** Hardened [batches.service.ts](../../apps/api/src/modules/batches/batches.service.ts) (`assertCanManageQr`) to allow only `ADMIN` or the owning `MANUFACTURER` (`user.role === Role.MANUFACTURER && batch.product.manufacturerId === user.orgId`). `DISTRIBUTOR`, `WAREHOUSE`, and `RETAILER` now receive `403`. [QrPreviewCard.tsx](../../apps/web/src/components/QrPreviewCard.tsx) matches this policy strictly.
 
 ### DIV-02 — `POST /custody/transfers` and `accept`/`reject` Have No `@Roles` Guard
 - **Brief says:** "`MANUFACTURER` never sees transfer-accept."
@@ -17,11 +14,8 @@ Every item below is a confirmed difference between the frontend handoff brief (o
   - Under `flexible` mode, `MANUFACTURER → MANUFACTURER` and `RETAILER → RETAILER` (different orgs) **are** legal.
 - **Frontend guidance:** Follow `05-role-navigation.md` for `linear` mode (hide transfer-accept for `MANUFACTURER`, hide transfer-initiate for `RETAILER`).
 
-### DIV-03 — `POST /api/v1/auth/refresh` Currently Skips `CsrfGuard`
-- **Docs/brief say:** Every non-public write (including `/auth/refresh`) requires `X-CSRF-Token`.
-- **Code does:** [auth.controller.ts](../../apps/api/src/modules/auth/auth.controller.ts#L78-L80) annotates `refresh` with `@Public()`, and [csrf.guard.ts](../../apps/api/src/common/guards/csrf.guard.ts#L20-L30) skips CSRF checks whenever `IS_PUBLIC_KEY` is true.
-- **Frontend guidance:** Keep sending `X-CSRF-Token` on `/auth/refresh` (as `packages/contracts/client.ts` already does).
-- **Smallest backend change:** Introduce `@SkipJwt()` distinct from `@Public()`, use `@SkipJwt()` on `refresh`, and keep `CsrfGuard` checking non-`@SkipCsrf()` routes regardless of `@SkipJwt()`.
+### DIV-03 — `POST /api/v1/auth/refresh` CSRF Enforcement *(Resolved)*
+- **Status:** Introduced `@SkipJwt()` distinct from `@Public()` in [auth.decorators.ts](../../apps/api/src/common/decorators/auth.decorators.ts). [jwt-auth.guard.ts](../../apps/api/src/common/guards/jwt-auth.guard.ts) skips access-JWT checks for `@SkipJwt()`, while [csrf.guard.ts](../../apps/api/src/common/guards/csrf.guard.ts) still enforces `X-CSRF-Token` matching the `csrf` cookie. [auth.controller.ts](../../apps/api/src/modules/auth/auth.controller.ts) uses `@SkipJwt()` on `refresh`.
 
 ### DIV-04 — Mock Server Port (`4010` vs `4015`) & Client `baseUrl`
 - **Brief says:** mock `http://localhost:4015`.
@@ -40,18 +34,15 @@ Every item below is a confirmed difference between the frontend handoff brief (o
 - **Code does:** [packages/contracts/src/index.ts](../../packages/contracts/src/index.ts#L59-L66) defines `PUBLIC_VERIFY_REASONS = ['UNKNOWN_TOKEN', 'BAD_SIGNATURE', 'EXPIRED', 'REVOKED', 'RECALLED', 'BAD_VERSION']`. [qr.service.ts](../../apps/api/src/modules/qr/qr.service.ts#L257-L259) checks `if (qrRecord.status !== QrStatus.ACTIVE) return this.negativeResult('REVOKED')`.
 - **Impact:** Both `ROTATED` and `REVOKED` QR tokens return `authentic: false, reason: 'REVOKED'`.
 
-### DIV-08 — Recalled Batch QR Returns `reason: 'REVOKED'` Before `'RECALLED'`, and Omits `recallReason`
-- **Code does:** `CustodyService.recallBatch` cascades all `ACTIVE` QR tokens on the batch to `REVOKED` ([custody.service.ts](../../apps/api/src/modules/custody/custody.service.ts#L544)). Then `QrService.verifyPublicPayload` checks `qrRecord.status !== QrStatus.ACTIVE` (line 257) **before** `batch.status === 'RECALLED'` (line 269). Additionally, `negativeResult` sets `product: null, batch: null, manufacturer: null, anchored: null, journey: [], scans: 0`.
-- **Impact:** Scanning a recalled batch's QR returns `reason: 'REVOKED'` (not `'RECALLED'`), and the public screen receives no `recallReason`, product name, or batch number.
-- **Smallest backend change:** Check `if (batch.status === 'RECALLED')` before `if (qrRecord.status !== 'ACTIVE')` in `QrService.verifyPublicPayload` (and optionally add a whitelisted `recallReason` field when `reason === 'RECALLED'`).
+### DIV-08 — Recalled Batch QR Verification Ordering & `recallReason` *(Resolved)*
+- **Status:** Reordered [qr.service.ts](../../apps/api/src/modules/qr/qr.service.ts) (`verifyPublicPayload`) to check `batch.status === 'RECALLED'` **before** `qrRecord.status !== QrStatus.ACTIVE`, so recalled batches always return `reason: 'RECALLED'` even after QR revocation cascade. Added whitelisted optional `recallReason: string | null` (zero PII/UUIDs) to `PublicVerificationResponse` and rendered it in [PublicVerifyPage.tsx](../../apps/web/src/pages/public/PublicVerifyPage.tsx).
 
 ### DIV-09 — `RECALLED` Event Uses Holding Org as `actorOrgId`
 - **Code does:** [custody.service.ts](../../apps/api/src/modules/custody/custody.service.ts#L557-L569) records `actorOrgId: batch.current_holder_id` because `ADMIN` has `organizationId: null`.
 - **Impact:** On `GET /batches/:id/history`, check `event.actor.role === 'ADMIN'` to display "Administrator Recall" instead of the holding org's name. On `/public/verify/:payload`, if a `RECALLED` event ever appeared in `journey[]`, it would carry the holding org's `orgType`/`orgName`.
 
-### DIV-10 — `GET /api/v1/custody/transfers` Omits Org Names & `directory` Includes Caller Org
-- **Code does:** [custody.service.ts](../../apps/api/src/modules/custody/custody.service.ts#L658-L673) returns `fromOrgId` and `toOrgId` UUIDs without org names. [organizations.service.ts](../../apps/api/src/modules/organizations/organizations.service.ts#L52-L68) (`directory`) returns all `APPROVED` orgs without excluding the caller's own org or filtering by `WORKFLOW_MODE`.
-- **Smallest backend change:** Attach `{ fromOrg, toOrg }` summaries in `listTransfers` and accept `?excludeSelf=true` on `directory`.
+### DIV-10 — Transfer Org Summaries & `directory?excludeSelf=true` *(Resolved)*
+- **Status:** [custody.service.ts](../../apps/api/src/modules/custody/custody.service.ts) (`listTransfers`) now embeds `{ fromOrg, toOrg }` summaries (`{ id, name, type, country }`). [organizations.service.ts](../../apps/api/src/modules/organizations/organizations.service.ts) (`directory`) supports `?excludeSelf=true`. [TransfersPage.tsx](../../apps/web/src/pages/transfers/TransfersPage.tsx) and [BatchDetailPage.tsx](../../apps/web/src/pages/batches/BatchDetailPage.tsx) consume these directly.
 
 ### DIV-11 — QR Rotate/Revoke Return HTTP `201`, Not `200`; `directory` and `history` Omit `meta`
 - **Code does:**

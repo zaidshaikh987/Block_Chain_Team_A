@@ -19,8 +19,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import {
   api,
-  type DirectoryOrg,
-  type OrganizationRecord,
   type Paginated,
   type TransferRecord,
 } from '@/lib/api';
@@ -45,7 +43,6 @@ export function TransfersPage() {
     : 'all';
 
   const [data, setData] = useState<Paginated<TransferRecord> | null>(null);
-  const [orgNames, setOrgNames] = useState<Record<string, string>>({});
   const [statusFilter, setStatusFilter] = useState<TransferStatus | ''>('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -58,33 +55,6 @@ export function TransfersPage() {
   const [note, setNote] = useState('');
   const [locationText, setLocationText] = useState('');
   const [busy, setBusy] = useState(false);
-
-  // DIV-10 workaround: resolve org names from directory (or admin org list)
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        if (isAdmin) {
-          const res = (await api.organizations.list({ page: 1, limit: 100 })) as Paginated<OrganizationRecord>;
-          if (!active) return;
-          const map: Record<string, string> = {};
-          for (const o of res.data) map[o.id] = o.name;
-          setOrgNames(map);
-        } else {
-          const res = (await api.organizations.directory()) as { data: DirectoryOrg[] };
-          if (!active) return;
-          const map: Record<string, string> = {};
-          for (const o of res.data) map[o.id] = o.name;
-          setOrgNames(map);
-        }
-      } catch {
-        // Fallback to truncated UUIDs silently if lookup unavailable.
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [isAdmin]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -109,8 +79,8 @@ export function TransfersPage() {
     void load();
   }, [load]);
 
-  const resolveOrgLabel = (orgId: string) =>
-    orgNames[orgId] ?? (orgId === user?.organizationId ? user.organization?.name ?? orgId : truncateHash(orgId, 8, 4));
+  const resolveOrgLabel = (org: TransferRecord['fromOrg'], orgId: string) =>
+    org?.name ?? (orgId === user?.organizationId ? user.organization?.name ?? orgId : truncateHash(orgId, 8, 4));
 
   const submitAction = async () => {
     if (!selected) return;
@@ -337,11 +307,11 @@ export function TransfersPage() {
 
                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
                       <span className="font-medium text-slate-800">
-                        {resolveOrgLabel(tr.fromOrgId)}
+                        {resolveOrgLabel(tr.fromOrg, tr.fromOrgId)}
                       </span>
                       <ArrowRight className="h-3 w-3 text-slate-400" />
                       <span className="font-medium text-slate-800">
-                        {resolveOrgLabel(tr.toOrgId)}
+                        {resolveOrgLabel(tr.toOrg, tr.toOrgId)}
                       </span>
                       <span className="text-slate-400">·</span>
                       <span>

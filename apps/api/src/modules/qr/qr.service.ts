@@ -253,21 +253,21 @@ export class QrService {
       return this.negativeResult('UNKNOWN_TOKEN');
     }
 
-    // 4. Token status check (ROTATED and REVOKED both fail public verification)
+    // 4. Batch recall check MUST run before token status check because recall cascades QR revocation.
+    const batch = qrRecord.batch;
+    if (batch.status === 'RECALLED') {
+      return this.negativeResult('RECALLED', batch.recallReason ?? null);
+    }
+
+    // 5. Token status check (ROTATED and REVOKED both fail public verification)
     if (qrRecord.status !== QrStatus.ACTIVE) {
       return this.negativeResult('REVOKED');
     }
 
-    // 5. Expiry check
+    // 6. Expiry check
     const nowMs = Date.now();
     if (qrRecord.expiresAt.getTime() <= nowMs || expUnix * 1000 <= nowMs) {
       return this.negativeResult('EXPIRED');
-    }
-
-    // 6. Batch recall check
-    const batch = qrRecord.batch;
-    if (batch.status === 'RECALLED') {
-      return this.negativeResult('RECALLED');
     }
 
     // Increment scan counter asynchronously (never delays or fails verification response)
@@ -307,6 +307,7 @@ export class QrService {
     return {
       authentic: true,
       reason: null,
+      recallReason: null,
       product: {
         productCode: batch.product.productCode,
         name: batch.product.name,
@@ -336,10 +337,14 @@ export class QrService {
     };
   }
 
-  private negativeResult(reason: PublicVerifyReason): PublicVerificationResponse {
+  private negativeResult(
+    reason: PublicVerifyReason,
+    recallReason: string | null = null,
+  ): PublicVerificationResponse {
     return {
       authentic: false,
       reason,
+      recallReason,
       product: null,
       batch: null,
       manufacturer: null,

@@ -160,7 +160,10 @@ export function createSupplyChainClient(options: ApiClientOptions) {
     organizations: {
       me: () => request('GET', '/api/v1/organizations/me'),
       updateMe: (body: unknown) => request('PATCH', '/api/v1/organizations/me', { body }),
-      directory: (type?: string) => request('GET', '/api/v1/organizations/directory', { query: { type } }),
+      directory: (typeOrQuery?: string | { type?: string; excludeSelf?: boolean }) =>
+        request('GET', '/api/v1/organizations/directory', {
+          query: typeof typeOrQuery === 'string' ? { type: typeOrQuery } : typeOrQuery,
+        }),
       list: (query?: Record<string, string | number | boolean | undefined>) =>
         request('GET', '/api/v1/organizations', { query }),
       getById: (id: string) => request('GET', `/api/v1/organizations/${id}`),

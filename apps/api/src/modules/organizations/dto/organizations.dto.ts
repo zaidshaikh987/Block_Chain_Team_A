@@ -25,6 +25,10 @@ export type ListOrgsQuery = z.infer<typeof listOrgsQuerySchema>;
 
 export const directoryQuerySchema = z.object({
   type: z.nativeEnum(OrgType).optional(),
+  excludeSelf: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v === 'true'),
 });
 
 export type DirectoryQuery = z.infer<typeof directoryQuerySchema>;

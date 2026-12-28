@@ -287,6 +287,13 @@ describeE2E('Supply Chain API (E2E)', () => {
       .expect(401);
     expect(expRes.body.error.code).toBe(ERROR_CODES.AUTH_TOKEN_EXPIRED);
 
+    // Missing CSRF on refresh -> 403 CSRF_INVALID (DIV-03)
+    const refreshCsrfFail = await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', pendingJar.cookies)
+      .expect(403);
+    expect(refreshCsrfFail.body.error.code).toBe(ERROR_CODES.CSRF_INVALID);
+
     // Refresh rotation + reuse kills entire family
     const oldJar = pendingJar;
     const refreshRes = await request(app.getHttpServer())
@@ -586,6 +593,33 @@ describeE2E('Supply Chain API (E2E)', () => {
       prisma.$executeRawUnsafe(`DELETE FROM "ledger_entries" WHERE "batch_id" = '${batchId}'`),
     ).rejects.toThrow(/append-only|permission denied/i);
 
+    // Directory excludeSelf omits caller org (DIV-10)
+    const dirRes = await request(app.getHttpServer())
+      .get('/api/v1/organizations/directory?excludeSelf=true')
+      .set('Cookie', mfgJar.cookies)
+      .expect(200);
+    expect(dirRes.body.data.some((o: { id: string }) => o.id === mfgOrgId)).toBe(false);
+
+    // Transfer list embeds fromOrg and toOrg summaries (DIV-10)
+    const trListRes = await request(app.getHttpServer())
+      .get('/api/v1/custody/transfers')
+      .set('Cookie', mfgJar.cookies)
+      .expect(200);
+    expect(trListRes.body.data[0].fromOrg?.name).toBeTruthy();
+    expect(trListRes.body.data[0].toOrg?.name).toBeTruthy();
+
+    // Non-manufacturer holders (RETAILER, DISTRIBUTOR) cannot rotate or revoke QR (DIV-01)
+    await request(app.getHttpServer())
+      .post(`/api/v1/batches/${batchId}/qr/rotate`)
+      .set('Cookie', retJar.cookies)
+      .set('X-CSRF-Token', retJar.csrf)
+      .expect(403);
+    await request(app.getHttpServer())
+      .post(`/api/v1/batches/${batchId}/qr/revoke`)
+      .set('Cookie', distJar.cookies)
+      .set('X-CSRF-Token', distJar.csrf)
+      .expect(403);
+
     // Recall batch cascades QR revocation
     const batch2Res = await request(app.getHttpServer())
       .post('/api/v1/batches')
@@ -618,7 +652,8 @@ describeE2E('Supply Chain API (E2E)', () => {
       .get(`/api/v1/public/verify/${encodeURIComponent(batch2Qr)}`)
       .expect(200);
     expect(revokedPub.body.authentic).toBe(false);
-    expect(revokedPub.body.reason).toBe('REVOKED');
+    expect(revokedPub.body.reason).toBe('RECALLED');
+    expect(revokedPub.body.recallReason).toBe('E2E recall verification');
 
     // Direct QrService check for valid PNG/SVG & tampered payload
     const png = await qrService.renderPng(batchId);

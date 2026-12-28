@@ -195,13 +195,15 @@ export function BatchDetailPage() {
       const nextType = user?.organization?.type
         ? NEXT_ORG_TYPE_LINEAR[user.organization.type]
         : null;
-      const res = (await api.organizations.directory(nextType ?? undefined)) as {
+      const res = (await api.organizations.directory({
+        ...(nextType ? { type: nextType } : {}),
+        excludeSelf: true,
+      })) as {
         data: DirectoryOrg[];
       };
-      // DIV-10: directory does not exclude caller org — filter client-side.
-      const filtered = res.data.filter(
-        (org) => org.id !== user?.organizationId && (!nextType || org.type === nextType),
-      );
+      const filtered = nextType
+        ? res.data.filter((org) => org.type === nextType)
+        : res.data;
       setDirectory(filtered);
       if (filtered[0]) setToOrgId(filtered[0].id);
     } catch (err: unknown) {

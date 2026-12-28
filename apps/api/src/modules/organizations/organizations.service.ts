@@ -58,10 +58,13 @@ export class OrganizationsService {
     });
   }
 
-  async directory(query: DirectoryQuery) {
+  async directory(query: DirectoryQuery, user?: AuthenticatedUser) {
     const where: Prisma.OrganizationWhereInput = { status: OrgStatus.APPROVED };
     if (query.type) {
       where.type = query.type;
+    }
+    if (query.excludeSelf && user?.orgId) {
+      where.id = { not: user.orgId };
     }
     const data = await this.prisma.organization.findMany({
       where,
