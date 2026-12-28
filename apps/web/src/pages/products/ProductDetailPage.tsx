@@ -16,6 +16,7 @@ import { useToast } from '@/context/ToastContext';
 import { api, type ProductRecord } from '@/lib/api';
 import { getErrorMessage, getFieldErrors } from '@/lib/errors';
 import { formatCountry, formatDateTime } from '@/lib/format';
+import { resolveProductImage } from '@/lib/product-images';
 
 export function ProductDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
@@ -107,7 +108,12 @@ export function ProductDetailPage() {
       if (handleApiError(err)) return;
       const parsed = getFieldErrors(err);
       setFieldErrors(parsed.fields);
-      setError(parsed.fields.file ?? getErrorMessage(err));
+      const rawMsg = parsed.fields.file ?? getErrorMessage(err);
+      setError(
+        rawMsg.includes('Something went wrong') || rawMsg.includes('500')
+          ? 'Object storage (MinIO / S3) is not running in this local environment. Start Docker Compose to persist new uploaded images — showing the studio preview in the meantime.'
+          : rawMsg,
+      );
     } finally {
       setUploading(false);
     }
@@ -174,52 +180,65 @@ export function ProductDetailPage() {
       ) : product ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Image Card */}
-          <Card className="border-t-4 border-t-teal-600 p-5 space-y-4">
-            <div className="flex h-52 w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-              {product.imageUrl ? (
-                <img
-                  src={product.imageUrl}
-                  alt={product.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="text-center text-slate-400">
-                  <Package className="mx-auto h-10 w-10" />
-                  <p className="mt-1 text-xs">No image uploaded</p>
-                </div>
-              )}
-            </div>
-            {canEdit && (
-              <div>
-                <label
-                  htmlFor="detail-image-upload"
-                  className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  {uploading ? 'Uploading…' : 'Upload PNG / JPEG / WebP'}
-                </label>
-                <input
-                  id="detail-image-upload"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="sr-only"
-                  disabled={uploading}
-                  onChange={(e) => void handleUploadImage(e)}
-                />
-                {fieldErrors.file && (
-                  <p className="mt-1.5 text-xs font-medium text-red-600">{fieldErrors.file}</p>
-                )}
-                <p className="mt-1.5 text-[11px] text-slate-500">
-                  Max 5 MB. Verified server-side by magic bytes.
-                </p>
-              </div>
-            )}
-            <div className="space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <p>
-                Code: <span className="font-mono font-medium text-slate-900">{product.productCode}</span>
-              </p>
-              {product.updatedAt && <p>Updated: {formatDateTime(product.updatedAt)}</p>}
-            </div>
+          <Card className="overflow-hidden border-t-4 border-t-teal-600">
+            {(() => {
+              const resolved = resolveProductImage(product);
+              return (
+                <>
+                  <div className="relative h-60 w-full overflow-hidden bg-slate-100">
+                    <img
+                      src={resolved.src}
+                      alt={product.name}
+                      className="h-full w-full object-cover object-center"
+                    />
+                    {resolved.isPreviewFallback && (
+                      <span className="absolute bottom-2.5 left-3 rounded-full border border-white/30 bg-black/50 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                        Studio Preview
+                      </span>
+                    )}
+                  </div>
+                  <div className="space-y-4 p-5">
+                    {canEdit && (
+                      <div>
+                        <label
+                          htmlFor="detail-image-upload"
+                          className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          {uploading ? 'Uploading…' : 'Replace with Custom Photo'}
+                        </label>
+                        <input
+                          id="detail-image-upload"
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          className="sr-only"
+                          disabled={uploading}
+                          onChange={(e) => void handleUploadImage(e)}
+                        />
+                        {fieldErrors.file && (
+                          <p className="mt-1.5 text-xs font-medium text-red-600">
+                            {fieldErrors.file}
+                          </p>
+                        )}
+                        <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                          PNG / JPEG / WebP up to 5 MB (magic-byte checked). Persisted uploads
+                          require MinIO / S3 running on port 9000.
+                        </p>
+                      </div>
+                    )}
+                    <div className="space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                      <p>
+                        Code:{' '}
+                        <span className="font-mono font-semibold text-slate-900">
+                          {product.productCode}
+                        </span>
+                      </p>
+                      {product.updatedAt && <p>Updated: {formatDateTime(product.updatedAt)}</p>}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </Card>
 
           {/* Edit / View Details */}

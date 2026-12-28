@@ -185,6 +185,9 @@ export function ProductCreatePage() {
             {fieldErrors.file && (
               <p className="text-xs font-medium text-red-600">{fieldErrors.file}</p>
             )}
+            <p className="text-[11px] text-slate-500">
+              Persisted image uploads require MinIO / S3 running on port 9000.
+            </p>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">

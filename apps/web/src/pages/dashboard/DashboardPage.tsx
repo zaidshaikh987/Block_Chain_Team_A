@@ -71,6 +71,7 @@ import {
   isExpired,
   ORG_TYPE_META,
 } from '@/lib/format';
+import { resolveProductImage } from '@/lib/product-images';
 
 const ROLE_THEME: Record<
   Role,
@@ -786,27 +787,34 @@ export function DashboardPage() {
                   key={batch.id}
                   className={`flex flex-col gap-3 border-l-4 px-5 py-3.5 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:justify-between ${STATUS_BORDER_STRIPE[batch.status]}`}
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Link
-                        to={`/batches/${batch.id}`}
-                        className="font-mono text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline"
-                      >
-                        {batch.batchNumber}
-                      </Link>
-                      <StatusPill status={batch.status} className="px-2 py-0.5 text-[11px]" />
-                      <StageBadge stage={batch.stage} className="px-1.5 py-0.5 text-[11px]" />
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <img
+                      src={resolveProductImage({ productCode: batch.product?.productCode }).src}
+                      alt={batch.product?.name ?? batch.batchNumber}
+                      className="hidden h-11 w-11 shrink-0 rounded-lg border border-slate-200 object-cover sm:block"
+                    />
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          to={`/batches/${batch.id}`}
+                          className="font-mono text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline"
+                        >
+                          {batch.batchNumber}
+                        </Link>
+                        <StatusPill status={batch.status} className="px-2 py-0.5 text-[11px]" />
+                        <StageBadge stage={batch.stage} className="px-1.5 py-0.5 text-[11px]" />
+                      </div>
+                      <p className="truncate text-xs text-slate-500">
+                        {batch.product?.name ?? 'Product'} · Holder:{' '}
+                        <span className="font-medium text-slate-700">
+                          {batch.currentHolder?.name ?? '—'}
+                        </span>{' '}
+                        · Exp:{' '}
+                        <span className={exp ? 'font-semibold text-red-700' : 'text-slate-600'}>
+                          {formatDate(batch.expiryDate)}
+                        </span>
+                      </p>
                     </div>
-                    <p className="truncate text-xs text-slate-500">
-                      {batch.product?.name ?? 'Product'} · Holder:{' '}
-                      <span className="font-medium text-slate-700">
-                        {batch.currentHolder?.name ?? '—'}
-                      </span>{' '}
-                      · Exp:{' '}
-                      <span className={exp ? 'font-semibold text-red-700' : 'text-slate-600'}>
-                        {formatDate(batch.expiryDate)}
-                      </span>
-                    </p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">

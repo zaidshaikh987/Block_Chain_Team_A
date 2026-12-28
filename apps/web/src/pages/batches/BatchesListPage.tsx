@@ -18,6 +18,7 @@ import { useAuth } from '@/context/AuthContext';
 import { api, type BatchRecord, type Paginated } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import { BATCH_STATUS_META, formatDate, isExpired, isExpiringSoon } from '@/lib/format';
+import { resolveProductImage } from '@/lib/product-images';
 
 export function BatchesListPage() {
   const { user, handleApiError } = useAuth();
@@ -206,17 +207,26 @@ export function BatchesListPage() {
                         batch.status === 'RECALLED' ? 'bg-red-50/35' : ''
                       }`}
                     >
-                      <td className="px-4 py-3 max-w-[230px]">
-                        <Link
-                          to={`/batches/${batch.id}`}
-                          className="font-mono text-xs font-semibold text-slate-900 hover:text-brand-700 hover:underline whitespace-nowrap"
-                        >
-                          {batch.batchNumber}
-                        </Link>
-                        <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                          {batch.product?.name ?? '—'}
-                          {batch.product?.productCode ? ` · ${batch.product.productCode}` : ''}
-                        </p>
+                      <td className="px-4 py-3 max-w-[260px]">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={resolveProductImage({ productCode: batch.product?.productCode }).src}
+                            alt={batch.product?.name ?? batch.batchNumber}
+                            className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 object-cover"
+                          />
+                          <div className="min-w-0">
+                            <Link
+                              to={`/batches/${batch.id}`}
+                              className="font-mono text-xs font-semibold text-slate-900 hover:text-brand-700 hover:underline whitespace-nowrap"
+                            >
+                              {batch.batchNumber}
+                            </Link>
+                            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                              {batch.product?.name ?? '—'}
+                              {batch.product?.productCode ? ` · ${batch.product.productCode}` : ''}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-3 py-3 max-w-[175px]">
                         <p className="truncate font-medium text-slate-800">

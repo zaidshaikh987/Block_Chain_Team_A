@@ -17,6 +17,7 @@ import { computeProductStats } from '@/lib/analytics';
 import { api, type Paginated, type ProductRecord } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import { formatCountry } from '@/lib/format';
+import { resolveProductImage } from '@/lib/product-images';
 
 export function ProductsListPage() {
   const { user, handleApiError } = useAuth();
@@ -159,58 +160,55 @@ export function ProductsListPage() {
         </div>
       ) : data && data.data.length > 0 ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {data.data.map((product) => (
-              <Link
-                key={product.id}
-                to={`/products/${product.id}`}
-                className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
-              >
-                <span aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-brand-600 to-teal-400" />
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="mb-4 flex h-32 w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/80">
-                    {product.imageUrl ? (
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="text-center text-slate-400">
-                        <Package className="mx-auto h-9 w-9 text-slate-300" />
-                        <p className="mt-1 font-mono text-[10px] tracking-wider uppercase">
-                          {product.category ?? 'Catalog Item'}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-slate-900 group-hover:text-brand-800">
-                      {product.name}
-                    </h3>
-                    <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {data.data.map((product) => {
+              const resolved = resolveProductImage(product);
+              return (
+                <Link
+                  key={product.id}
+                  to={`/products/${product.id}`}
+                  className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
+                >
+                  <span aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-brand-600 to-teal-400" />
+                  <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+                    <img
+                      src={resolved.src}
+                      alt={product.name}
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-3 right-3 rounded-md border border-white/40 bg-slate-950/65 px-2 py-0.5 font-mono text-[11px] font-semibold text-white backdrop-blur-sm">
                       {product.productCode}
                     </span>
-                  </div>
-                  {product.brand && (
-                    <p className="mt-1 text-xs text-slate-600">Brand: {product.brand}</p>
-                  )}
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {product.category && <Badge>{product.category}</Badge>}
-                    {product._count && (
-                      <Badge className="border-brand-200 bg-brand-50 text-brand-700">
-                        {product._count.batches} {product._count.batches === 1 ? 'batch' : 'batches'}
-                      </Badge>
+                    {resolved.isPreviewFallback && (
+                      <span className="absolute bottom-2.5 left-3 rounded-full border border-white/30 bg-black/45 px-2 py-0.5 text-[10px] font-medium text-white/95 backdrop-blur-sm">
+                        Studio preview
+                      </span>
                     )}
                   </div>
-                  {product.organization && (
-                    <p className="mt-auto border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-                      {product.organization.name} · {formatCountry(product.organization.country)}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="text-base font-semibold text-slate-900 group-hover:text-brand-800">
+                      {product.name}
+                    </h3>
+                    {product.brand && (
+                      <p className="mt-0.5 text-xs text-slate-600">Brand: {product.brand}</p>
+                    )}
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {product.category && <Badge>{product.category}</Badge>}
+                      {product._count && (
+                        <Badge className="border-brand-200 bg-brand-50 text-brand-700">
+                          {product._count.batches} {product._count.batches === 1 ? 'batch' : 'batches'}
+                        </Badge>
+                      )}
+                    </div>
+                    {product.organization && (
+                      <p className="mt-auto border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+                        {product.organization.name} · {formatCountry(product.organization.country)}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
           <Card className="overflow-hidden">
             <Pagination
