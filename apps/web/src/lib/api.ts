@@ -13,10 +13,12 @@ import type {
 } from '@supply-chain/contracts';
 import { ApiClientError, createSupplyChainClient } from '@supply-chain/contracts/client';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(
-  /\/+$/,
-  '',
-);
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD && typeof window !== 'undefined'
+    ? window.location.origin
+    : 'http://localhost:4000')
+).replace(/\/+$/, '');
 
 export const api = createSupplyChainClient({
   baseUrl: API_BASE_URL,
