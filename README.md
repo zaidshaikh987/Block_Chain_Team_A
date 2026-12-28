@@ -12,6 +12,7 @@ npm run dev
 ```
 
 - API Base URL: `http://localhost:4000/api/v1`
+- Frontend Console (`apps/web`): `npm run dev:web` (`http://localhost:3000`)
 - Swagger UI: `http://localhost:4000/api/v1/docs`
 - Mock Server (Prism): `npm run api:mock` (`http://localhost:4010`)
 - Health Check: `http://localhost:4000/api/v1/health/ready`
@@ -20,6 +21,7 @@ npm run dev
 
 ```
 apps/api/           NestJS 11 REST API, Prisma schema/migrations/seed, Vitest + Supertest tests
+apps/web/           React 19 + Vite + TypeScript + Tailwind CSS v4 frontend console & public QR verify page
 packages/contracts/ Shared TypeScript types, OpenAPI spec copy, and generated typed fetch client
 contracts/          SupplyChainLedger.sol (Solidity 0.8.24, Polygon Amoy chainId 80002) via Hardhat
 infra/              Docker Compose (PostgreSQL 16, MinIO, Hardhat node) & DB role init SQL
@@ -31,6 +33,9 @@ scripts/            OpenAPI typed client generator
 
 | Command | Description |
 | --- | --- |
+| `npm run dev:web` | Start React + Vite frontend dev server on port `3000` |
+| `npm run build:web` | Typecheck and build `apps/web` production bundle |
+| `npm run typecheck:web` | Typecheck `apps/web` with strict TypeScript |
 | `npm run verify` | Lint + strict typecheck + unit/e2e/contract tests + full build |
 | `npm run test:unit` | Run backend unit tests |
 | `npm run test:cov` | Run backend unit tests with coverage thresholds (100% custody/ledger, 85% elsewhere) |

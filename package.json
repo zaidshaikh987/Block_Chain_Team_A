@@ -5,6 +5,7 @@
   "description": "Blockchain-Based Supply Chain Tracking System — Backend Monorepo (Team E, SRS v1.0 XMEGA)",
   "workspaces": [
     "apps/api",
+    "apps/web",
     "packages/contracts",
     "contracts"
   ],
@@ -15,6 +16,9 @@
   "scripts": {
     "setup": "npm install && npm run prisma:generate && npm run prisma:migrate && npm run seed && npm run contracts:compile",
     "dev": "npm --workspace=apps/api run start:dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build:web": "npm --workspace=apps/web run build",
+    "typecheck:web": "npm --workspace=apps/web run typecheck",
     "build": "npm --workspace=apps/api run build && npm --workspace=contracts run compile && npm --workspace=packages/contracts run build",
     "lint": "eslint \"apps/api/src/**/*.ts\" \"apps/api/test/**/*.ts\" \"packages/contracts/src/**/*.ts\" \"contracts/scripts/**/*.ts\" \"contracts/test/**/*.ts\"",
     "format": "prettier --write \"apps/api/{src,test}/**/*.ts\" \"packages/contracts/src/**/*.ts\" \"contracts/{scripts,test}/**/*.ts\" \"docs/**/*.md\"",
