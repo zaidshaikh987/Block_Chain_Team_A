@@ -205,27 +205,27 @@ export function TransfersPage() {
       )}
 
       {/* Queue Summary Strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           label="Pending"
           value={data?.data.filter((t) => t.status === 'PENDING').length ?? 0}
           icon={<Inbox className="h-4.5 w-4.5" />}
-          iconBg="bg-amber-50 text-amber-700"
-          accentBar="bg-amber-500"
+          iconBg="bg-amber-500 text-white"
+          accentBar="border-t-amber-500"
         />
         <KpiCard
           label="Accepted"
           value={data?.data.filter((t) => t.status === 'ACCEPTED').length ?? 0}
           icon={<CheckCircle2 className="h-4.5 w-4.5" />}
-          iconBg="bg-emerald-50 text-emerald-700"
-          accentBar="bg-emerald-500"
+          iconBg="bg-emerald-600 text-white"
+          accentBar="border-t-emerald-600"
         />
         <KpiCard
           label="Expired"
           value={data?.data.filter((t) => t.status === 'EXPIRED').length ?? 0}
           icon={<ClockAlert className="h-4.5 w-4.5" />}
-          iconBg="bg-orange-50 text-orange-700"
-          accentBar="bg-orange-500"
+          iconBg="bg-orange-500 text-white"
+          accentBar="border-t-orange-500"
         />
         <KpiCard
           label="Rejected / Cancelled"
@@ -233,8 +233,8 @@ export function TransfersPage() {
             data?.data.filter((t) => t.status === 'REJECTED' || t.status === 'CANCELLED').length ?? 0
           }
           icon={<XCircle className="h-4.5 w-4.5" />}
-          iconBg="bg-rose-50 text-rose-700"
-          accentBar="bg-rose-500"
+          iconBg="bg-rose-600 text-white"
+          accentBar="border-t-rose-600"
         />
       </div>
 

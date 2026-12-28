@@ -115,34 +115,34 @@ export function AdminOversightPage() {
             const aSeries = computeAnchorColumnSeries(anchors?.data ?? [], 8);
             return (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                   <KpiCard
                     label="Anchored Roots"
                     value={aStats.anchoredCount}
                     icon={<CheckCircle2 className="h-4.5 w-4.5" />}
-                    iconBg="bg-emerald-50 text-emerald-700"
-                    accentBar="bg-emerald-500"
+                    iconBg="bg-emerald-600 text-white"
+                    accentBar="border-t-emerald-600"
                   />
                   <KpiCard
                     label="Events Committed"
                     value={aStats.totalEvents}
                     icon={<ShieldCheck className="h-4.5 w-4.5" />}
-                    iconBg="bg-brand-50 text-brand-700"
-                    accentBar="bg-brand-600"
+                    iconBg="bg-brand-600 text-white"
+                    accentBar="border-t-brand-600"
                   />
                   <KpiCard
                     label="Avg Events / Root"
                     value={aStats.avgEvents}
                     icon={<Layers className="h-4.5 w-4.5" />}
-                    iconBg="bg-indigo-50 text-indigo-700"
-                    accentBar="bg-indigo-500"
+                    iconBg="bg-indigo-600 text-white"
+                    accentBar="border-t-indigo-600"
                   />
                   <KpiCard
                     label="Failed Cycles"
                     value={aStats.failedCount}
                     icon={<AlertCircle className="h-4.5 w-4.5" />}
-                    iconBg={aStats.failedCount > 0 ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-600'}
-                    accentBar={aStats.failedCount > 0 ? 'bg-red-600' : 'bg-slate-300'}
+                    iconBg={aStats.failedCount > 0 ? 'bg-red-600 text-white' : 'bg-slate-600 text-white'}
+                    accentBar={aStats.failedCount > 0 ? 'border-t-red-600' : 'border-t-slate-400'}
                   />
                 </div>
                 {aSeries.length > 0 && (

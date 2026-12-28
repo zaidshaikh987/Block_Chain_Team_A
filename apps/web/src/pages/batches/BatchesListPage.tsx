@@ -83,38 +83,38 @@ export function BatchesListPage() {
       />
 
       {/* Mini Status Summary Strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           label="Active"
           value={data?.data.filter((b) => b.status === 'ACTIVE').length ?? 0}
           sublabel="On this view"
           icon={<CheckCircle2 className="h-4.5 w-4.5" />}
-          iconBg="bg-emerald-50 text-emerald-700"
-          accentBar="bg-emerald-500"
+          iconBg="bg-emerald-600 text-white"
+          accentBar="border-t-emerald-600"
         />
         <KpiCard
           label="In Transit"
           value={data?.data.filter((b) => b.status === 'IN_TRANSIT').length ?? 0}
           sublabel="Pending handoff"
           icon={<Truck className="h-4.5 w-4.5" />}
-          iconBg="bg-amber-50 text-amber-700"
-          accentBar="bg-amber-500"
+          iconBg="bg-amber-500 text-white"
+          accentBar="border-t-amber-500"
         />
         <KpiCard
           label="Sold"
           value={data?.data.filter((b) => b.status === 'SOLD').length ?? 0}
           sublabel="Terminal consumer"
           icon={<ShoppingBag className="h-4.5 w-4.5" />}
-          iconBg="bg-blue-50 text-blue-700"
-          accentBar="bg-blue-600"
+          iconBg="bg-blue-600 text-white"
+          accentBar="border-t-blue-600"
         />
         <KpiCard
           label="Recalled"
           value={data?.data.filter((b) => b.status === 'RECALLED').length ?? 0}
           sublabel="QRs locked/revoked"
           icon={<AlertOctagon className="h-4.5 w-4.5" />}
-          iconBg="bg-red-50 text-red-700"
-          accentBar="bg-red-600"
+          iconBg="bg-red-600 text-white"
+          accentBar="border-t-red-600"
         />
       </div>
 

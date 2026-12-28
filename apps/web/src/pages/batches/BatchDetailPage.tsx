@@ -373,24 +373,61 @@ export function BatchDetailPage() {
       <div>
         <Link
           to="/batches"
-          className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="no-print mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Batches
         </Link>
-        <PageHeader
-          eyebrow={batch?.product?.productCode ?? 'Batch Detail'}
-          title={batch ? batch.batchNumber : 'Loading batch…'}
-          description={batch?.product ? batch.product.name : undefined}
-          actions={
-            batch && (
+        {batch ? (
+          <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-950 shadow-md">
+            <img
+              src={
+                batch.stage === 'AT_MANUFACTURER'
+                  ? '/carousel/stage-1-manufacturer.jpg'
+                  : batch.stage === 'AT_DISTRIBUTOR'
+                    ? '/carousel/stage-2-distributor.jpg'
+                    : batch.stage === 'AT_WAREHOUSE'
+                      ? '/carousel/stage-3-warehouse.jpg'
+                      : batch.stage === 'AT_RETAILER'
+                        ? '/carousel/stage-4-retailer.jpg'
+                        : '/carousel/stage-5-customer.jpg'
+              }
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className={`absolute inset-0 bg-gradient-to-r ${
+                isRecalled
+                  ? 'from-red-950/95 via-red-900/88 to-red-950/80'
+                  : 'from-slate-950/92 via-slate-900/78 to-teal-950/65'
+              }`}
+            />
+            <div className="relative flex flex-col gap-4 p-6 text-white sm:flex-row sm:items-end sm:justify-between">
+              <div className="space-y-1.5">
+                <p className="font-mono text-xs font-semibold tracking-wider text-emerald-300 uppercase">
+                  {batch.product?.productCode ?? 'BATCH'}
+                </p>
+                <h1 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
+                  {batch.batchNumber}
+                </h1>
+                <p className="text-sm text-slate-200">
+                  {batch.product?.name ?? 'Product'} · Holder:{' '}
+                  <span className="font-semibold text-white">
+                    {batch.currentHolder?.name ?? '—'}
+                  </span>
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
-                <StageBadge stage={batch.stage} />
+                <StageBadge stage={batch.stage} className="bg-black/40 text-white border-white/25 backdrop-blur-sm" />
                 <StatusPill status={batch.status} />
               </div>
-            )
-          }
-        />
+            </div>
+          </section>
+        ) : (
+          <PageHeader eyebrow="Batch Detail" title="Loading batch…" />
+        )}
       </div>
 
       {error && <ErrorBanner message={error} onRetry={() => void loadCore()} />}

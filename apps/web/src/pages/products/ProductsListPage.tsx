@@ -88,29 +88,30 @@ export function ProductsListPage() {
           label="Products"
           value={data?.meta.total ?? 0}
           icon={<Package className="h-4.5 w-4.5" />}
-          accentBar="bg-brand-600"
+          iconBg="bg-brand-600 text-white"
+          accentBar="border-t-brand-600"
         />
         <KpiCard
           label="Linked Batches"
           value={stats.totalBatches}
           icon={<Boxes className="h-4.5 w-4.5" />}
-          iconBg="bg-emerald-50 text-emerald-700"
-          accentBar="bg-emerald-500"
+          iconBg="bg-emerald-600 text-white"
+          accentBar="border-t-emerald-600"
         />
         <KpiCard
           label="Categories"
           value={stats.categoryCount}
           icon={<Layers className="h-4.5 w-4.5" />}
-          iconBg="bg-indigo-50 text-indigo-700"
-          accentBar="bg-indigo-500"
+          iconBg="bg-indigo-600 text-white"
+          accentBar="border-t-indigo-600"
         />
         <KpiCard
           label="With Imagery"
           value={stats.withImage}
           sublabel="Presigned S3 / MinIO"
           icon={<Image className="h-4.5 w-4.5" />}
-          iconBg="bg-sky-50 text-sky-700"
-          accentBar="bg-sky-500"
+          iconBg="bg-sky-600 text-white"
+          accentBar="border-t-sky-600"
         />
       </div>
 

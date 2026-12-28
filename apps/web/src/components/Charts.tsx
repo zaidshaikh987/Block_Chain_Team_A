@@ -2,15 +2,15 @@ import { useState, type ReactNode } from 'react';
 import { pct, type ChartSlice, type ExpiryBuckets } from '@/lib/analytics';
 import { cn } from './ui';
 
-// ---- KPI Card ----
+// ---- KPI Card (homepage-matched border-t-4 + solid icon tile) ----
 
 export function KpiCard({
   label,
   value,
   sublabel,
   icon,
-  iconBg = 'bg-brand-50 text-brand-700',
-  accentBar = 'bg-brand-600',
+  iconBg = 'bg-brand-600 text-white',
+  accentBar = 'border-t-brand-600',
   ring,
   footer,
 }: {
@@ -23,25 +23,34 @@ export function KpiCard({
   ring?: { percent: number; color: string };
   footer?: ReactNode;
 }) {
+  // Accept legacy `bg-*-500` strings gracefully by mapping to `border-t-*` when needed.
+  const borderCls = accentBar.startsWith('border-t-')
+    ? accentBar
+    : accentBar.replace(/^bg-/, 'border-t-');
+
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
-      <span aria-hidden="true" className={cn('absolute inset-x-0 top-0 h-0.5', accentBar)} />
+    <div
+      className={cn(
+        'group flex flex-col justify-between rounded-xl border border-slate-200 border-t-4 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md',
+        borderCls,
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+          <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
             {label}
           </p>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-[28px] leading-none">
             {value}
           </div>
-          {sublabel && <p className="mt-1 text-xs leading-snug text-slate-500">{sublabel}</p>}
+          {sublabel && <p className="mt-2 text-xs leading-snug text-slate-600">{sublabel}</p>}
         </div>
         {ring ? (
           <ProgressRing percent={ring.percent} color={ring.color} />
         ) : (
           <span
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-xs transition-transform group-hover:scale-105',
               iconBg,
             )}
           >
@@ -49,7 +58,7 @@ export function KpiCard({
           </span>
         )}
       </div>
-      {footer && <div className="mt-3 border-t border-slate-100 pt-2.5 text-xs">{footer}</div>}
+      {footer && <div className="mt-3.5 border-t border-slate-100 pt-2.5 text-xs">{footer}</div>}
     </div>
   );
 }
@@ -59,20 +68,23 @@ export function KpiCard({
 export function ProgressRing({
   percent,
   color = '#107c62',
-  size = 48,
+  size = 50,
 }: {
   percent: number;
   color?: string;
   size?: number;
 }) {
   const clamped = Math.max(0, Math.min(100, percent));
-  const stroke = 4.5;
+  const stroke = 5;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
 
   return (
-    <div className="relative flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+    <div
+      className="relative flex shrink-0 items-center justify-center"
+      style={{ width: size, height: size }}
+    >
       <svg width={size} height={size} className="-rotate-90">
         <circle
           cx={size / 2}
@@ -95,7 +107,7 @@ export function ProgressRing({
           className="transition-all duration-500"
         />
       </svg>
-      <span className="absolute text-[10px] font-bold text-slate-700 tabular-nums">
+      <span className="absolute text-[10px] font-bold text-slate-800 tabular-nums">
         {clamped}%
       </span>
     </div>
@@ -115,14 +127,14 @@ export function DonutChart({
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const total = slices.reduce((sum, s) => sum + s.value, 0);
-  const size = 148;
-  const stroke = 20;
+  const size = 152;
+  const stroke = 21;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
 
   if (total === 0) {
     return (
-      <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/70 text-xs text-slate-500">
+      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 text-xs text-slate-500">
         {emptyText}
       </div>
     );
@@ -174,7 +186,7 @@ export function DonutChart({
           <span className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
             {activeSlice ? activeSlice.value : total}
           </span>
-          <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+          <span className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">
             {activeSlice ? activeSlice.label : centerLabel}
           </span>
         </div>
@@ -199,8 +211,8 @@ export function DonutChart({
               <span className="truncate font-medium text-slate-700">{slice.label}</span>
             </span>
             <span className="flex items-center gap-2 shrink-0 tabular-nums">
-              <span className="font-semibold text-slate-900">{slice.value}</span>
-              <span className="w-8 text-right text-[11px] text-slate-400">
+              <span className="font-bold text-slate-900">{slice.value}</span>
+              <span className="w-9 text-right text-[11px] font-medium text-slate-400">
                 {pct(slice.value, total)}%
               </span>
             </span>
@@ -225,7 +237,7 @@ export function HorizontalBarChart({
 
   if (total === 0) {
     return (
-      <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/70 text-xs text-slate-500">
+      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 text-xs text-slate-500">
         {emptyText}
       </div>
     );
@@ -240,7 +252,7 @@ export function HorizontalBarChart({
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-medium text-slate-700">{item.label}</span>
               <span className="tabular-nums text-slate-500">
-                <strong className="font-semibold text-slate-900">{item.value}</strong> ·{' '}
+                <strong className="font-bold text-slate-900">{item.value}</strong> ·{' '}
                 {pct(item.value, total)}%
               </span>
             </div>
@@ -274,7 +286,7 @@ export function ColumnBarChart({
 
   if (items.length === 0 || !hasAny) {
     return (
-      <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/70 text-xs text-slate-500">
+      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 text-center text-xs text-slate-500">
         {emptyText}
       </div>
     );
@@ -283,7 +295,6 @@ export function ColumnBarChart({
   return (
     <div className="space-y-2">
       <div className="relative flex h-44 items-end gap-2.5 border-b border-slate-200 px-2 pt-7">
-        {/* Subtle horizontal reference lines */}
         {[25, 50, 75, 100].map((mark) => (
           <div
             key={mark}
@@ -304,7 +315,7 @@ export function ColumnBarChart({
             >
               <span
                 className={cn(
-                  'mb-1 rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums transition-colors',
+                  'mb-1 rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums transition-colors',
                   active ? 'bg-slate-900 text-white' : 'text-slate-600',
                 )}
               >
@@ -345,10 +356,10 @@ export function ColumnBarChart({
 export function ExpiryHealthCard({ buckets }: { buckets: ExpiryBuckets }) {
   const total = buckets.expired + buckets.soon30 + buckets.mid90 + buckets.healthy;
   const segments = [
-    { label: 'Expired', value: buckets.expired, color: 'bg-red-500', text: 'text-red-700', bg: 'bg-red-50 border-red-200' },
-    { label: '≤ 30 Days', value: buckets.soon30, color: 'bg-amber-500', text: 'text-amber-800', bg: 'bg-amber-50 border-amber-200' },
-    { label: '31–90 Days', value: buckets.mid90, color: 'bg-sky-500', text: 'text-sky-800', bg: 'bg-sky-50 border-sky-200' },
-    { label: '> 90 Days', value: buckets.healthy, color: 'bg-emerald-500', text: 'text-emerald-800', bg: 'bg-emerald-50 border-emerald-200' },
+    { label: 'Expired', value: buckets.expired, color: 'bg-red-500', text: 'text-red-700', top: 'border-t-red-500', bg: 'bg-red-50/60 border-red-200' },
+    { label: '≤ 30 Days', value: buckets.soon30, color: 'bg-amber-500', text: 'text-amber-800', top: 'border-t-amber-500', bg: 'bg-amber-50/60 border-amber-200' },
+    { label: '31–90 Days', value: buckets.mid90, color: 'bg-sky-500', text: 'text-sky-800', top: 'border-t-sky-500', bg: 'bg-sky-50/60 border-sky-200' },
+    { label: '> 90 Days', value: buckets.healthy, color: 'bg-emerald-500', text: 'text-emerald-800', top: 'border-t-emerald-500', bg: 'bg-emerald-50/60 border-emerald-200' },
   ];
 
   return (
@@ -372,9 +383,9 @@ export function ExpiryHealthCard({ buckets }: { buckets: ExpiryBuckets }) {
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {segments.map((s) => (
-          <div key={s.label} className={cn('rounded-lg border p-3 text-center', s.bg)}>
+          <div key={s.label} className={cn('rounded-xl border border-t-4 p-3 text-center', s.bg, s.top)}>
             <p className={cn('text-xl font-bold tabular-nums', s.text)}>{s.value}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-slate-600">{s.label}</p>
+            <p className="mt-0.5 text-[11px] font-semibold text-slate-600">{s.label}</p>
           </div>
         ))}
       </div>

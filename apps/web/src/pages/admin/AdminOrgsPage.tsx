@@ -111,34 +111,34 @@ export function AdminOrgsPage() {
       />
 
       {/* Ecosystem KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           label="Approved Partners"
           value={data?.data.filter((o) => o.status === 'APPROVED').length ?? 0}
           icon={<CheckCircle2 className="h-4.5 w-4.5" />}
-          iconBg="bg-emerald-50 text-emerald-700"
-          accentBar="bg-emerald-500"
+          iconBg="bg-emerald-600 text-white"
+          accentBar="border-t-emerald-600"
         />
         <KpiCard
           label="Pending Review"
           value={data?.data.filter((o) => o.status === 'PENDING').length ?? 0}
           icon={<Clock className="h-4.5 w-4.5" />}
-          iconBg="bg-amber-50 text-amber-700"
-          accentBar="bg-amber-500"
+          iconBg="bg-amber-500 text-white"
+          accentBar="border-t-amber-500"
         />
         <KpiCard
           label="Suspended"
           value={data?.data.filter((o) => o.status === 'SUSPENDED').length ?? 0}
           icon={<ShieldBan className="h-4.5 w-4.5" />}
-          iconBg="bg-red-50 text-red-700"
-          accentBar="bg-red-600"
+          iconBg="bg-red-600 text-white"
+          accentBar="border-t-red-600"
         />
         <KpiCard
           label="Member Accounts"
           value={data?.data.reduce((sum, o) => sum + (o._count?.users ?? 0), 0) ?? 0}
           icon={<Users className="h-4.5 w-4.5" />}
-          iconBg="bg-indigo-50 text-indigo-700"
-          accentBar="bg-indigo-500"
+          iconBg="bg-indigo-600 text-white"
+          accentBar="border-t-indigo-600"
         />
       </div>
 
