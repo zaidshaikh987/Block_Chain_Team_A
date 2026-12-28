@@ -105,17 +105,17 @@ export function PublicVerifyPage() {
   return (
     <div className="min-h-screen bg-slate-50 pb-12">
       {/* Slim unauthenticated header — zero cookies, zero session UI */}
-      <header className="no-print border-b border-slate-200 bg-white">
+      <header className="no-print border-b border-white/10 bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 text-white shadow-sm">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
           <Link
             to="/verify"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 -ml-2 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 -ml-2 text-xs font-medium text-slate-200 hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             Scan another
           </Link>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-tight text-slate-900">
-            <ShieldCheck className="h-4 w-4 text-brand-600" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-tight text-white">
+            <ShieldCheck className="h-4 w-4 text-emerald-300" />
             VeriChain Check
           </span>
         </div>

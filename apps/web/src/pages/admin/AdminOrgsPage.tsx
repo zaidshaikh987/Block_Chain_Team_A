@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   Button,
   Card,
@@ -16,7 +17,6 @@ import {
   Modal,
   OrgStatusBadge,
   OrgTypeBadge,
-  PageHeader,
   Pagination,
   Select,
   Skeleton,
@@ -104,8 +104,11 @@ export function AdminOrgsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <FeatureHero
+        image="/carousel/stage-4-retailer.jpg"
+        scrim="from-slate-950/92 via-slate-900/80 to-indigo-950/65"
         eyebrow="Administration"
+        icon={<Building2 className="h-3.5 w-3.5" />}
         title="Organizations & Approval Queue"
         description="Approve pending partners, suspend non-compliant accounts, and manage embedded member users."
       />

@@ -33,7 +33,7 @@ export function ForgotPasswordPage() {
   return (
     <div className="bg-grid-slate flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-md space-y-4">
-        <Card className="p-6 space-y-5">
+        <Card className="border-t-4 border-t-brand-600 p-6 shadow-md space-y-5">
           {sent ? (
             <div className="text-center space-y-3 py-2">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">

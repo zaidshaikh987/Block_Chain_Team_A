@@ -78,11 +78,11 @@ export function PendingApprovalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
-          <div className="flex items-center gap-2 text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
+    <div className="min-h-screen bg-slate-100/70">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 text-white shadow-sm">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+          <div className="flex items-center gap-2 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white ring-1 ring-emerald-400/30">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <span className="text-sm font-bold">VeriChain</span>
@@ -90,6 +90,7 @@ export function PendingApprovalPage() {
           <Button
             variant="outline"
             size="sm"
+            className="border-white/25 bg-white/10 text-white hover:bg-white/20"
             icon={<LogOut className="h-3.5 w-3.5" />}
             onClick={() => void logout().then(() => navigate('/login'))}
           >
@@ -99,7 +100,7 @@ export function PendingApprovalPage() {
       </header>
 
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-        <Card className="border-amber-200 bg-amber-50/70 p-6">
+        <Card className="border-amber-200 border-t-4 border-t-amber-500 bg-amber-50/70 p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
@@ -127,7 +128,7 @@ export function PendingApprovalPage() {
           </div>
         </Card>
 
-        <Card className="p-6 space-y-5">
+        <Card className="border-t-4 border-t-brand-600 p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-slate-900">Organization Details</h2>

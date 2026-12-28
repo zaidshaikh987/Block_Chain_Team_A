@@ -1,8 +1,9 @@
-import { Lock, LogOut } from 'lucide-react';
+import { Lock, LogOut, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ErrorBanner } from '@/components/ErrorBanner';
-import { Button, Card, ConfirmDialog, Input, PageHeader } from '@/components/ui';
+import { FeatureHero } from '@/components/FeatureHero';
+import { Button, Card, ConfirmDialog, Input } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { api } from '@/lib/api';
@@ -62,14 +63,18 @@ export function SecurityPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <PageHeader
+    <div className="space-y-6 max-w-3xl">
+      <FeatureHero
+        compact
+        image="/carousel/stage-5-customer.jpg"
+        scrim="from-slate-950/92 via-slate-900/80 to-teal-950/65"
         eyebrow="Account"
+        icon={<ShieldCheck className="h-3.5 w-3.5" />}
         title="Security & Sessions"
         description="Update your password or revoke all active browser and API refresh sessions."
       />
 
-      <Card className="p-6 space-y-5">
+      <Card className="border-t-4 border-t-brand-600 p-6 space-y-5">
         <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
           <Lock className="h-5 w-5 text-brand-600" />
           <h2 className="text-base font-semibold text-slate-900">Change Password</h2>
@@ -109,7 +114,7 @@ export function SecurityPage() {
         </form>
       </Card>
 
-      <Card className="border-red-200 p-6">
+      <Card className="border-red-200 border-t-4 border-t-red-600 p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">Revoke All Sessions</h2>

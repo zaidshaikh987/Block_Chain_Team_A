@@ -8,13 +8,13 @@ import { Anchor, AlertCircle, CheckCircle2, ClipboardList, Layers, ShieldCheck }
 import { useCallback, useEffect, useState } from 'react';
 import { ColumnBarChart, KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   AnchorStatusBadge,
   Badge,
   Card,
   CopyButton,
   EmptyState,
-  PageHeader,
   Pagination,
   Select,
   Skeleton,
@@ -75,10 +75,13 @@ export function AdminOversightPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <FeatureHero
+        image="/carousel/stage-3-warehouse.jpg"
+        scrim="from-slate-950/92 via-slate-900/78 to-teal-950/65"
         eyebrow="Administration"
+        icon={<ShieldCheck className="h-3.5 w-3.5" />}
         title="Oversight & Blockchain Anchors"
-        description="Monitor Merkle root anchoring cycles and inspect security audit logs."
+        description="Monitor Merkle root anchoring cycles and inspect immutable security audit logs."
       />
 
       <div className="flex gap-1 border-b border-slate-200">

@@ -1,12 +1,13 @@
+import { Building2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   Button,
   Card,
   Input,
   OrgStatusBadge,
   OrgTypeBadge,
-  PageHeader,
   Skeleton,
 } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
@@ -77,16 +78,20 @@ export function MyOrgPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <PageHeader
+    <div className="space-y-6 max-w-4xl">
+      <FeatureHero
+        compact
+        image="/carousel/stage-4-retailer.jpg"
+        scrim="from-teal-950/92 via-slate-900/80 to-slate-950/65"
         eyebrow="Settings"
+        icon={<Building2 className="h-3.5 w-3.5" />}
         title="My Organization"
         description="Manage your organization's public display name, origin country, and contact details."
       />
 
       {error && <ErrorBanner message={error} onRetry={() => void load()} />}
 
-      <Card className="p-6">
+      <Card className="border-t-4 border-t-brand-600 p-6">
         {loading ? (
           <div className="space-y-4">
             <Skeleton className="h-8 w-48" />

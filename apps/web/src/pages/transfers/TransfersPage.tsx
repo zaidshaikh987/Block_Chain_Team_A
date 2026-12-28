@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   Button,
   Card,
   EmptyState,
   Input,
   Modal,
-  PageHeader,
   Pagination,
   Skeleton,
   TransferStatusBadge,
@@ -159,13 +159,24 @@ export function TransfersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <FeatureHero
+        image="/carousel/stage-2-distributor.jpg"
+        scrim="from-amber-950/92 via-slate-900/78 to-slate-950/65"
         eyebrow="Custody Handoffs"
+        icon={<ArrowLeftRight className="h-3.5 w-3.5" />}
         title={tab === 'incoming' ? 'Incoming Transfers' : isAdmin ? 'All Transfers' : 'Transfers'}
         description={
           tab === 'incoming'
             ? 'Accept or reject custody handoffs addressed to your organization. Expiry is enforced live at accept time.'
-            : 'View transfer history and manage pending outbound handoffs.'
+            : 'Track transfer history, SLA expiry windows, and pending outbound custody handoffs.'
+        }
+        actions={
+          <Link
+            to="/batches"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-black/35 px-4 text-sm font-medium text-white backdrop-blur-sm hover:bg-black/55"
+          >
+            View Batches →
+          </Link>
         }
       />
 

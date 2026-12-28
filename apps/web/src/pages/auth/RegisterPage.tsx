@@ -75,23 +75,53 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="bg-grid-slate flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-2xl space-y-5">
-        <div className="text-center">
-          <Link to="/" className="inline-flex items-center gap-2 text-slate-900">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+    <div className="grid min-h-screen grid-cols-1 bg-slate-100/70 lg:grid-cols-12">
+      <aside className="relative hidden overflow-hidden bg-slate-950 lg:col-span-4 lg:flex lg:flex-col lg:justify-between">
+        <img
+          src="/carousel/stage-2-distributor.jpg"
+          alt="Supply chain distribution hub loading dock"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-slate-950/92 via-teal-950/82 to-slate-950/85"
+        />
+        <div className="relative p-8">
+          <Link to="/" className="inline-flex items-center gap-2 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white ring-1 ring-emerald-400/30">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <span className="text-lg font-bold tracking-tight">VeriChain</span>
           </Link>
-          <h1 className="mt-3 text-xl font-semibold text-slate-900">Register Your Organization</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            New partner accounts start in <span className="font-medium">Pending Approval</span>{' '}
-            until verified by a system administrator.
+        </div>
+        <div className="relative space-y-3 p-8 text-white">
+          <h2 className="text-2xl font-bold tracking-tight leading-snug">
+            Join the verified supply chain network.
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-200/90">
+            Manufacturers, distributors, warehouses, and retailers sign up once. Admin approval
+            unlocks full custody tracking and QR signing.
           </p>
         </div>
+      </aside>
 
-        <Card className="p-6 space-y-5">
+      <main className="flex flex-col items-center justify-center px-4 py-10 lg:col-span-8">
+        <div className="w-full max-w-2xl space-y-5">
+          <div className="text-center lg:text-left">
+            <Link to="/" className="mb-3 inline-flex items-center gap-2 text-slate-900 lg:hidden">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <span className="text-lg font-bold tracking-tight">VeriChain</span>
+            </Link>
+            <h1 className="text-2xl font-bold text-slate-900">Register Your Organization</h1>
+            <p className="mt-1 text-sm text-slate-600">
+              New partner accounts start in <span className="font-semibold">Pending Approval</span>{' '}
+              until verified by a system administrator.
+            </p>
+          </div>
+
+          <Card className="border-t-4 border-t-brand-600 p-6 shadow-md space-y-5">
           {formError && <ErrorBanner message={formError} />}
 
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
@@ -209,6 +239,7 @@ export function RegisterPage() {
           </p>
         </Card>
       </div>
+      </main>
     </div>
   );
 }

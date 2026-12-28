@@ -3,12 +3,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   Badge,
   Card,
   EmptyState,
   Input,
-  PageHeader,
   Pagination,
   Skeleton,
 } from '@/components/ui';
@@ -59,12 +59,15 @@ export function ProductsListPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <FeatureHero
+        image="/carousel/stage-1-manufacturer.jpg"
+        scrim="from-teal-950/92 via-slate-900/78 to-brand-900/60"
         eyebrow="Catalog"
+        icon={<Package className="h-3.5 w-3.5" />}
         title="Products"
         description={
           isManufacturer
-            ? 'Manage registered product lines and product imagery.'
+            ? 'Manage registered product lines, SKUs, and product imagery.'
             : user?.role === 'ADMIN'
               ? 'View and oversee all registered products across manufacturers.'
               : 'Products linked to batches handled by your organization.'
@@ -73,7 +76,7 @@ export function ProductsListPage() {
           isManufacturer ? (
             <Link
               to="/products/new"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-100"
             >
               <Plus className="h-4 w-4" />
               Register Product

@@ -1,9 +1,10 @@
 import { ERROR_CODES } from '@supply-chain/contracts';
-import { ArrowLeft, Upload } from 'lucide-react';
+import { ArrowLeft, Package, Upload } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ErrorBanner } from '@/components/ErrorBanner';
-import { Button, Card, Input, PageHeader, Textarea } from '@/components/ui';
+import { FeatureHero } from '@/components/FeatureHero';
+import { Button, Card, Input, Textarea } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { api, type ProductRecord } from '@/lib/api';
@@ -89,14 +90,18 @@ export function ProductCreatePage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Products
         </Link>
-        <PageHeader
+        <FeatureHero
+          compact
+          image="/carousel/stage-1-manufacturer.jpg"
+          scrim="from-teal-950/92 via-slate-900/78 to-brand-900/60"
           eyebrow="Catalog"
+          icon={<Package className="h-3.5 w-3.5" />}
           title="Register Product"
           description="Leave Product Code blank to auto-generate a PRD-XXXXXXXX identifier."
         />
       </div>
 
-      <Card className="p-6 space-y-5">
+      <Card className="border-t-4 border-t-brand-600 p-6 space-y-5">
         {error && <ErrorBanner message={error} />}
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">

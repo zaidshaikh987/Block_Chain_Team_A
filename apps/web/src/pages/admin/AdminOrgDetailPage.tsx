@@ -1,15 +1,15 @@
 import { ORG_TYPES, type Role } from '@supply-chain/contracts';
-import { ArrowLeft, Info, Users } from 'lucide-react';
+import { ArrowLeft, Building2, Info, Users } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   Badge,
   Button,
   Card,
   OrgStatusBadge,
   OrgTypeBadge,
-  PageHeader,
   Select,
   Skeleton,
 } from '@/components/ui';
@@ -90,8 +90,12 @@ export function AdminOrgDetailPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Organizations
         </Link>
-        <PageHeader
+        <FeatureHero
+          compact
+          image="/carousel/stage-4-retailer.jpg"
+          scrim="from-slate-950/92 via-slate-900/80 to-indigo-950/65"
           eyebrow="Admin · Organization Detail"
+          icon={<Building2 className="h-3.5 w-3.5" />}
           title={org?.name ?? 'Loading…'}
           description={org ? `${org.email} · ${formatCountry(org.country)}` : undefined}
           actions={
@@ -124,7 +128,7 @@ export function AdminOrgDetailPage() {
         </Card>
       ) : org ? (
         <>
-          <Card className="p-6">
+          <Card className="border-t-4 border-t-indigo-600 p-6">
             <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
               <div>
                 <dt className="text-xs text-slate-500">Phone</dt>
@@ -137,7 +141,7 @@ export function AdminOrgDetailPage() {
             </dl>
           </Card>
 
-          <Card className="overflow-hidden">
+          <Card className="overflow-hidden border-t-4 border-t-brand-600">
             <div className="flex items-center gap-2 border-b border-slate-200 px-5 py-4">
               <Users className="h-4.5 w-4.5 text-brand-600" />
               <h2 className="text-sm font-semibold text-slate-900">

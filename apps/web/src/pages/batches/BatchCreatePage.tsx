@@ -1,9 +1,10 @@
 import { ERROR_CODES } from '@supply-chain/contracts';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Boxes } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ErrorBanner } from '@/components/ErrorBanner';
-import { Button, Card, Input, PageHeader, Select, Skeleton } from '@/components/ui';
+import { FeatureHero } from '@/components/FeatureHero';
+import { Button, Card, Input, Select, Skeleton } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { api, type BatchCreatedResponse, type Paginated, type ProductRecord } from '@/lib/api';
@@ -104,14 +105,18 @@ export function BatchCreatePage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Batches
         </Link>
-        <PageHeader
+        <FeatureHero
+          compact
+          image="/carousel/stage-1-manufacturer.jpg"
+          scrim="from-emerald-950/92 via-slate-900/78 to-teal-950/60"
           eyebrow="Manufacturing"
+          icon={<Boxes className="h-3.5 w-3.5" />}
           title="Create Batch"
           description="Atomically creates the batch record, genesis SHA-256 custody event, and signed QR code."
         />
       </div>
 
-      <Card className="p-6 space-y-5">
+      <Card className="border-t-4 border-t-emerald-600 p-6 space-y-5">
         {error && <ErrorBanner message={error} />}
 
         {loadingProducts ? (

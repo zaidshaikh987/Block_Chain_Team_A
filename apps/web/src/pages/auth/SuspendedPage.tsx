@@ -15,8 +15,14 @@ export function SuspendedPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <Card className="w-full max-w-md border-red-200 p-8 text-center space-y-4">
+    <div className="flex min-h-screen flex-col bg-slate-100/70">
+      <header className="border-b border-white/10 bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 px-4 py-3.5 text-white">
+        <div className="mx-auto max-w-md text-center text-sm font-bold tracking-tight">
+          VeriChain
+        </div>
+      </header>
+      <div className="flex flex-1 items-center justify-center px-4 py-10">
+        <Card className="w-full max-w-md border-red-200 border-t-4 border-t-red-600 p-8 text-center shadow-md space-y-4">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-700">
           <Ban className="h-7 w-7" />
         </div>
@@ -36,6 +42,7 @@ export function SuspendedPage() {
           Return to Sign In
         </Button>
       </Card>
+      </div>
     </div>
   );
 }

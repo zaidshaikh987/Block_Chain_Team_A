@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   Card,
   EmptyState,
   Input,
-  PageHeader,
   Pagination,
   Skeleton,
   StageBadge,
@@ -59,12 +59,15 @@ export function BatchesListPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <FeatureHero
+        image="/carousel/stage-3-warehouse.jpg"
+        scrim="from-slate-950/92 via-emerald-950/76 to-teal-950/60"
         eyebrow="Custody"
+        icon={<Boxes className="h-3.5 w-3.5" />}
         title="Batches"
         description={
           isManufacturer
-            ? 'Track batches created by your manufacturing plant across the chain.'
+            ? 'Track batches created by your manufacturing plant across the supply chain.'
             : user?.role === 'ADMIN'
               ? 'Full oversight of every batch across all partner organizations.'
               : 'Batches currently held or previously handled by your organization.'
@@ -73,7 +76,7 @@ export function BatchesListPage() {
           isManufacturer ? (
             <Link
               to="/batches/new"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-100"
             >
               <Plus className="h-4 w-4" />
               Create Batch

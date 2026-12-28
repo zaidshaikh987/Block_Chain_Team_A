@@ -2,12 +2,12 @@ import { ArrowLeft, Package, Plus, Trash2, Upload } from 'lucide-react';
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { FeatureHero } from '@/components/FeatureHero';
 import {
   Button,
   Card,
   ConfirmDialog,
   Input,
-  PageHeader,
   Skeleton,
   Textarea,
 } from '@/components/ui';
@@ -138,8 +138,12 @@ export function ProductDetailPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Products
         </Link>
-        <PageHeader
+        <FeatureHero
+          compact
+          image="/carousel/stage-1-manufacturer.jpg"
+          scrim="from-teal-950/92 via-slate-900/78 to-brand-900/60"
           eyebrow={product?.productCode ?? 'Product'}
+          icon={<Package className="h-3.5 w-3.5" />}
           title={product?.name ?? 'Product Detail'}
           description={
             product?.organization
@@ -150,7 +154,7 @@ export function ProductDetailPage() {
             user?.role === 'MANUFACTURER' && product?.manufacturerId === user.organizationId ? (
               <Link
                 to={`/batches/new?productId=${product.id}`}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-100"
               >
                 <Plus className="h-4 w-4" />
                 Create Batch
@@ -170,7 +174,7 @@ export function ProductDetailPage() {
       ) : product ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Image Card */}
-          <Card className="p-5 space-y-4">
+          <Card className="border-t-4 border-t-teal-600 p-5 space-y-4">
             <div className="flex h-52 w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
               {product.imageUrl ? (
                 <img
@@ -219,7 +223,7 @@ export function ProductDetailPage() {
           </Card>
 
           {/* Edit / View Details */}
-          <Card className="p-6 lg:col-span-2">
+          <Card className="border-t-4 border-t-brand-600 p-6 lg:col-span-2">
             <form onSubmit={(e) => void handleSave(e)} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">

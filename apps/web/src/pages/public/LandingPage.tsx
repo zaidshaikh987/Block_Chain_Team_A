@@ -93,11 +93,11 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Slim Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      {/* Matching Dark Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 text-white shadow-sm">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-5 sm:px-8 lg:px-10">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm ring-1 ring-emerald-400/30">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <span className="text-base font-bold tracking-tight">VeriChain</span>
@@ -105,7 +105,7 @@ export function LandingPage() {
           <div className="flex items-center gap-2">
             <Link
               to="/verify"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-100 sm:px-3.5 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25 sm:px-3.5 sm:text-sm"
             >
               <QrCode className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Verify Product</span>
@@ -113,7 +113,7 @@ export function LandingPage() {
             </Link>
             <Link
               to={secondaryTo}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white transition-colors hover:bg-slate-800 sm:px-3.5 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100 sm:px-3.5 sm:text-sm"
             >
               {secondaryLabel}
             </Link>

@@ -250,27 +250,27 @@ export function VerifyEntryPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Slim Trust Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
+      {/* Matching Dark Trust Header */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 text-white shadow-sm">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm ring-1 ring-emerald-400/30">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div className="leading-tight">
               <span className="block text-sm font-bold tracking-tight">VeriChain</span>
-              <span className="hidden text-[10px] font-medium tracking-wider text-slate-500 uppercase sm:block">
+              <span className="hidden text-[10px] font-medium tracking-wider text-emerald-300/80 uppercase sm:block">
                 Public Verification
               </span>
             </div>
           </Link>
           <div className="flex items-center gap-3">
-            <Link to="/" className="text-xs font-medium text-slate-600 hover:text-slate-900">
+            <Link to="/" className="text-xs font-medium text-slate-300 hover:text-white">
               Home
             </Link>
             <Link
               to="/login"
-              className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-8 items-center rounded-lg bg-white px-3 text-xs font-semibold text-slate-900 hover:bg-slate-100"
             >
               Partner Sign In
             </Link>
@@ -645,6 +645,10 @@ export function VerifyEntryPage() {
           </div>
         </Card>
       </main>
+
+      <footer className="border-t border-white/10 bg-slate-950 py-5 text-center text-xs text-slate-400">
+        VeriChain — Blockchain-Based Supply Chain Tracking System
+      </footer>
     </div>
   );
 }
