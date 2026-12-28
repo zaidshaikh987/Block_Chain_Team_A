@@ -26,6 +26,74 @@ export interface SignedQrBundle {
   expiresAt: Date;
 }
 
+export interface PublicSampleItem {
+  key: string;
+  category: 'valid' | 'warning';
+  label: string;
+  batch: string;
+  detail: string;
+  tag: string;
+  payload: string;
+}
+
+const DEMO_SAMPLE_SPECS: ReadonlyArray<{
+  key: string;
+  token: string;
+  category: 'valid' | 'warning';
+  label: string;
+  detail: string;
+  tag: string;
+}> = [
+  {
+    key: 'activeAnchored',
+    token: 'SEEDACTIVEQRTOKEN001',
+    category: 'valid',
+    label: 'Authentic (Anchored)',
+    detail: 'At Retailer · Full 4-step journey + Merkle proof',
+    tag: 'Verified',
+  },
+  {
+    key: 'activeUnanchored',
+    token: 'SEEDUNANCHOREDQR0004',
+    category: 'valid',
+    label: 'Authentic (Anchor Pending)',
+    detail: 'Verified locally · Queued for next on-chain anchor',
+    tag: 'Pending',
+  },
+  {
+    key: 'sold',
+    token: 'SEEDSOLDQRTOKEN00007',
+    category: 'valid',
+    label: 'Sold Terminal',
+    detail: 'Completed retail handoff to end consumer',
+    tag: 'Sold',
+  },
+  {
+    key: 'recalled',
+    token: 'SEEDRECALLEDQRTOK003',
+    category: 'warning',
+    label: 'Recalled Batch',
+    detail: 'Safety recall overrides active/revoked QR status',
+    tag: 'RECALLED',
+  },
+  {
+    key: 'revoked',
+    token: 'SEEDROTATEDQRTOKN001',
+    category: 'warning',
+    label: 'Revoked / Rotated QR',
+    detail: 'Blocked immediately when a label is rotated or revoked',
+    tag: 'REVOKED',
+  },
+  {
+    key: 'expired',
+    token: 'SEEDEXPIREDQRTOKN008',
+    category: 'warning',
+    label: 'Expired QR Code',
+    detail: 'Past validity window · check printed package expiry',
+    tag: 'EXPIRED',
+  },
+];
+
 @Injectable()
 export class QrService {
   private readonly logger = new Logger(QrService.name);
@@ -169,6 +237,83 @@ export class QrService {
       data: { status: QrStatus.REVOKED },
     });
     return result.count;
+  }
+
+  async getPublicSamples(): Promise<{ data: PublicSampleItem[] }> {
+    if (!this.config.publicDemoSamplesEnabled) {
+      return { data: [] };
+    }
+
+    const tokens = DEMO_SAMPLE_SPECS.map((spec) => spec.token);
+    const records = await this.prisma.qrToken.findMany({
+      where: { token: { in: tokens } },
+      select: {
+        token: true,
+        batchId: true,
+        signature: true,
+        expiresAt: true,
+        batch: {
+          select: {
+            batchNumber: true,
+          },
+        },
+      },
+    });
+    const recordMap = new Map(records.map((record) => [record.token, record]));
+
+    const data: PublicSampleItem[] = [];
+    let firstValidPayload: string | null = null;
+
+    for (const spec of DEMO_SAMPLE_SPECS) {
+      const record = recordMap.get(spec.token);
+      if (!record) {
+        continue;
+      }
+      const bundle = this.buildSignedPayloadFromToken(
+        record.batchId,
+        record.token,
+        record.expiresAt,
+      );
+      // Skip any seed token whose stored signature was created with a different QR_HMAC_SECRET.
+      if (!timingSafeEqualStrings(record.signature, bundle.signature)) {
+        continue;
+      }
+      if (spec.key === 'activeAnchored' && !firstValidPayload) {
+        firstValidPayload = bundle.signedPayload;
+      }
+      data.push({
+        key: spec.key,
+        category: spec.category,
+        label: spec.label,
+        batch: record.batch.batchNumber,
+        detail: spec.detail,
+        tag: spec.tag,
+        payload: bundle.signedPayload,
+      });
+    }
+
+    if (firstValidPayload) {
+      data.push({
+        key: 'tampered',
+        category: 'warning',
+        label: 'Tampered Signature',
+        batch: 'Modified payload',
+        detail: '1 extra character fails timing-safe HMAC verification',
+        tag: 'BAD_SIGNATURE',
+        payload: `${firstValidPayload}X`,
+      });
+      data.push({
+        key: 'malformed',
+        category: 'warning',
+        label: 'Malformed Format',
+        batch: 'Invalid string',
+        detail: 'Unreadable or corrupted non-v1 QR format',
+        tag: 'BAD_VERSION',
+        payload: 'not-a-valid-payload',
+      });
+    }
+
+    return { data };
   }
 
   async verifyPublicPayload(signedPayload: string): Promise<PublicVerificationResponse> {

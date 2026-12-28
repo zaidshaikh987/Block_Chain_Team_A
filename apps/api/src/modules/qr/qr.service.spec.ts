@@ -12,11 +12,13 @@ function makeQrService(qrRow: Record<string, unknown> | null) {
     qrTokenBytes: 12,
     qrDefaultTtlDays: 365,
     publicBaseUrl: 'http://localhost:3000',
+    publicDemoSamplesEnabled: true,
   } as AppConfigService;
 
   const prisma = {
     qrToken: {
       findUnique: vi.fn().mockResolvedValue(qrRow),
+      findMany: vi.fn().mockResolvedValue([]),
       update: vi.fn().mockResolvedValue({}),
       findFirst: vi.fn().mockResolvedValue(qrRow),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
@@ -175,5 +177,55 @@ describe('QrService', () => {
     expect(png.buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
     const svg = await service.renderSvg(BATCH_ID);
     expect(svg.svg).toContain('<svg');
+  });
+
+  it('serves live-signed demo samples via getPublicSamples and skips stale signatures', async () => {
+    const expiresAt = new Date('2028-01-10T08:00:00.000Z');
+    const { service, prisma } = makeQrService(null);
+    const activeBundle = service.buildSignedPayloadFromToken(
+      BATCH_ID,
+      'SEEDACTIVEQRTOKEN001',
+      expiresAt,
+    );
+    const recalledBundle = service.buildSignedPayloadFromToken(
+      BATCH_ID,
+      'SEEDRECALLEDQRTOK003',
+      expiresAt,
+    );
+    prisma.qrToken.findMany.mockResolvedValue([
+      {
+        token: 'SEEDACTIVEQRTOKEN001',
+        batchId: BATCH_ID,
+        signature: activeBundle.signature,
+        expiresAt,
+        batch: { batchNumber: 'BATCH-2026-001' },
+      },
+      {
+        token: 'SEEDRECALLEDQRTOK003',
+        batchId: BATCH_ID,
+        signature: recalledBundle.signature,
+        expiresAt,
+        batch: { batchNumber: 'BATCH-2026-003' },
+      },
+      {
+        token: 'SEEDEXPIREDQRTOKN008',
+        batchId: BATCH_ID,
+        signature: 'stale-signature-from-old-secret',
+        expiresAt,
+        batch: { batchNumber: 'BATCH-2024-010' },
+      },
+    ]);
+
+    const res = await service.getPublicSamples();
+    expect(res.data.map((item) => item.key)).toEqual([
+      'activeAnchored',
+      'recalled',
+      'tampered',
+      'malformed',
+    ]);
+    expect(res.data[0]?.payload).toBe(activeBundle.signedPayload);
+    expect(res.data[2]?.payload).toBe(`${activeBundle.signedPayload}X`);
+    expect(JSON.stringify(res)).not.toContain('unit-test-qr-hmac-secret');
+    expect(JSON.stringify(res)).not.toContain(BATCH_ID);
   });
 });

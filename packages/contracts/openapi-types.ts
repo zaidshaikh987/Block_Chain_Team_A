@@ -708,6 +708,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List seeded demo QR verification payloads signed with the live QR_HMAC_SECRET */
+        get: operations["PublicController_samples"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/verify/{payload}": {
         parameters: {
             query?: never;
@@ -2269,6 +2286,25 @@ export interface operations {
                 limit?: number;
                 page?: number;
             };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    PublicController_samples: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;

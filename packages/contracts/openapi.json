@@ -3338,6 +3338,40 @@
         ]
       }
     },
+    "/api/v1/public/samples": {
+      "get": {
+        "operationId": "PublicController_samples",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "key": "activeAnchored",
+                        "category": "valid",
+                        "label": "Authentic (Anchored)",
+                        "batch": "BATCH-2026-001",
+                        "detail": "At Retailer · Full 4-step journey + Merkle proof",
+                        "tag": "Verified",
+                        "payload": "eyJ2IjoxLCJ0IjoiLi4uIn0.sig"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List seeded demo QR verification payloads signed with the live QR_HMAC_SECRET",
+        "tags": [
+          "Public Verification"
+        ]
+      }
+    },
     "/api/v1/public/verify/{payload}": {
       "get": {
         "operationId": "PublicController_verify",

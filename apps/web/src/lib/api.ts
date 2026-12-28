@@ -325,6 +325,16 @@ export interface HealthReadyResponse {
   timestamp: string;
 }
 
+export interface PublicSampleItem {
+  key: string;
+  category: 'valid' | 'warning';
+  label: string;
+  batch: string;
+  detail: string;
+  tag: string;
+  payload: string;
+}
+
 export type Paginated<T> = PaginatedResponse<T>;
 export type { PublicVerificationResponse };
 

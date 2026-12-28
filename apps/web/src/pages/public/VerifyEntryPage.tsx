@@ -1,5 +1,6 @@
 import jsQR from 'jsqr';
 import {
+  AlertOctagon,
   ArrowRight,
   Camera,
   CameraOff,
@@ -21,98 +22,74 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Card, Textarea } from '@/components/ui';
+import { Button, Card, Skeleton, Textarea } from '@/components/ui';
+import { api, type PublicSampleItem } from '@/lib/api';
 import { extractQrPayload } from '@/lib/format';
 
-// Local seed demo payloads (signed with default .env.example QR_HMAC_SECRET)
-const VALID_SAMPLES = [
-  {
-    label: 'Authentic (Anchored)',
-    batch: 'BATCH-2026-001',
-    detail: 'At Retailer · Full 4-step journey + Merkle proof',
-    payload:
-      'eyJ2IjoxLCJ0IjoiU0VFREFDVElWRVFSVE9LRU4wMDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgzMTEwNDAwMH0.wq7fj7Ksg_OW266ZMUdiDHmCPQv9luMqXl_2zq8QSI0',
+interface SampleStyle {
+  icon: typeof CheckCircle2;
+  iconCls: string;
+  borderCls: string;
+  tagCls: string;
+}
+
+const SAMPLE_STYLES: Record<string, SampleStyle> = {
+  activeAnchored: {
     icon: CheckCircle2,
     iconCls: 'bg-emerald-100 text-emerald-700',
     borderCls: 'border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/40',
-    tag: 'Verified',
     tagCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
-  {
-    label: 'Authentic (Anchor Pending)',
-    batch: 'BATCH-2026-003',
-    detail: 'Verified locally · Queued for next on-chain anchor',
-    payload:
-      'eyJ2IjoxLCJ0IjoiU0VFRFVOQU5DSE9SRURRUjAwMDQiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDA0IiwiZSI6MTgzNTUxMDQwMH0.xZZuQLwxynYXWK6Xo-Tz0XOZA2no8AHon2O3__ZNBw4',
+  activeUnanchored: {
     icon: Link2,
     iconCls: 'bg-sky-100 text-sky-700',
     borderCls: 'border-sky-200 hover:border-sky-400 hover:bg-sky-50/40',
-    tag: 'Pending',
     tagCls: 'bg-amber-50 text-amber-800 border-amber-200',
   },
-  {
-    label: 'Sold Terminal',
-    batch: 'BATCH-2026-006',
-    detail: 'Completed retail handoff to end consumer',
-    payload:
-      'eyJ2IjoxLCJ0IjoiU0VFRFNPTERRUlRPS0VOMDAwMDciLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDA3IiwiZSI6MTgzODE4ODgwMH0.Rios1ppWm0XwzuCb0ILxOq-nmGRkPqCnOPLnnb_71Zc',
+  sold: {
     icon: ShoppingBag,
     iconCls: 'bg-blue-100 text-blue-700',
     borderCls: 'border-blue-200 hover:border-blue-400 hover:bg-blue-50/40',
-    tag: 'Sold',
     tagCls: 'bg-blue-50 text-blue-700 border-blue-200',
   },
-];
-
-const WARNING_SAMPLES = [
-  {
-    label: 'Revoked / Rotated QR',
-    batch: 'Replaced label',
-    detail: 'Blocked immediately when revoked, rotated, or recalled',
-    payload:
-      'eyJ2IjoxLCJ0IjoiU0VFRFJPVEFURURRUlRPS04wMDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgxMjYxNDQwMH0.GTI-VfkJec26bwDYmMO0L3sPlIKnm0L2z5a6H6sHSuo',
+  recalled: {
+    icon: AlertOctagon,
+    iconCls: 'bg-red-100 text-red-700',
+    borderCls: 'border-red-300 hover:border-red-500 hover:bg-red-50/50',
+    tagCls: 'bg-red-600 text-white border-red-700',
+  },
+  revoked: {
     icon: ShieldX,
     iconCls: 'bg-rose-100 text-rose-700',
     borderCls: 'border-rose-200 hover:border-rose-400 hover:bg-rose-50/40',
-    tag: 'REVOKED',
     tagCls: 'bg-rose-50 text-rose-700 border-rose-200',
   },
-  {
-    label: 'Expired QR Code',
-    batch: 'BATCH-2024-010',
-    detail: 'Past validity window · check printed package expiry',
-    payload:
-      'eyJ2IjoxLCJ0IjoiU0VFREVYUElSRURRUlRPS04wMDgiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDA4IiwiZSI6MTczNTY4OTYwMH0.iJaqLXkzlWFCK1jNFK8IMdYztsRFRKlPDEAmLGW0sT0',
+  expired: {
     icon: ClockAlert,
     iconCls: 'bg-amber-100 text-amber-700',
     borderCls: 'border-amber-200 hover:border-amber-400 hover:bg-amber-50/40',
-    tag: 'EXPIRED',
     tagCls: 'bg-amber-50 text-amber-800 border-amber-200',
   },
-  {
-    label: 'Tampered Signature',
-    batch: 'Modified payload',
-    detail: '1 extra character fails timing-safe HMAC verification',
-    payload:
-      'eyJ2IjoxLCJ0IjoiU0VFREFDVElWRVFSVE9LRU4wMDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgzMTEwNDAwMH0.wq7fj7Ksg_OW266ZMUdiDHmCPQv9luMqXl_2zq8QSI0X',
+  tampered: {
     icon: ShieldAlert,
     iconCls: 'bg-red-100 text-red-700',
     borderCls: 'border-red-200 hover:border-red-400 hover:bg-red-50/40',
-    tag: 'BAD_SIGNATURE',
     tagCls: 'bg-red-50 text-red-700 border-red-200',
   },
-  {
-    label: 'Malformed Format',
-    batch: 'Invalid string',
-    detail: 'Unreadable or corrupted non-v1 QR format',
-    payload: 'not-a-valid-payload',
+  malformed: {
     icon: HelpCircle,
     iconCls: 'bg-slate-200 text-slate-700',
     borderCls: 'border-slate-200 hover:border-slate-400 hover:bg-slate-100/70',
-    tag: 'BAD_VERSION',
     tagCls: 'bg-slate-100 text-slate-700 border-slate-300',
   },
-];
+};
+
+const DEFAULT_SAMPLE_STYLE: SampleStyle = {
+  icon: HelpCircle,
+  iconCls: 'bg-slate-100 text-slate-700',
+  borderCls: 'border-slate-200 hover:border-slate-400 hover:bg-slate-50',
+  tagCls: 'bg-slate-100 text-slate-700 border-slate-300',
+};
 
 const FAQS = [
   {
@@ -145,11 +122,41 @@ export function VerifyEntryPage() {
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [samples, setSamples] = useState<PublicSampleItem[]>([]);
+  const [samplesLoading, setSamplesLoading] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
   const [decoderMode, setDecoderMode] = useState<'native' | 'jsqr' | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = (await api.public.samples()) as { data?: PublicSampleItem[] };
+        if (active && Array.isArray(res.data)) {
+          setSamples(res.data);
+        }
+      } catch {
+        // Leave sample section hidden if samples endpoint is unavailable or disabled.
+      } finally {
+        if (active) setSamplesLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const validSamples = useMemo(
+    () => samples.filter((item) => item.category === 'valid'),
+    [samples],
+  );
+  const warningSamples = useMemo(
+    () => samples.filter((item) => item.category === 'warning'),
+    [samples],
+  );
 
   const extracted = useMemo(() => extractQrPayload(input), [input]);
   const looksSignedPayload = useMemo(
@@ -570,90 +577,118 @@ export function VerifyEntryPage() {
           ))}
         </section>
 
-        {/* Categorized Sample Verification Passports */}
-        <section className="space-y-5">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">Sample Verification Passports</h2>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Click any card to experience how VeriChain renders authentic outcomes and consumer
-              safety warnings.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <p className="text-[11px] font-semibold tracking-wider text-emerald-700 uppercase">
-              Authentic &amp; Valid Outcomes
-            </p>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {VALID_SAMPLES.map((sample) => {
-                const Icon = sample.icon;
-                return (
-                  <Link
-                    key={sample.label}
-                    to={`/v/${encodeURIComponent(sample.payload)}`}
-                    className={`group flex flex-col rounded-xl border bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${sample.borderCls}`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${sample.iconCls}`}
-                      >
-                        <Icon className="h-4.5 w-4.5" />
-                      </span>
-                      <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${sample.tagCls}`}
-                      >
-                        {sample.tag}
-                      </span>
-                    </div>
-                    <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-brand-800">
-                      {sample.label}
-                    </h3>
-                    <p className="mt-0.5 font-mono text-[11px] text-slate-500">{sample.batch}</p>
-                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{sample.detail}</p>
-                    <span className="mt-auto pt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
-                      Inspect passport
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </Link>
-                );
-              })}
+        {/* Categorized Sample Verification Passports (fetched live with server's QR_HMAC_SECRET) */}
+        {(samplesLoading || samples.length > 0) && (
+          <section className="space-y-5">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Sample Verification Passports</h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Click any card to experience how VeriChain renders authentic outcomes and consumer
+                safety warnings.
+              </p>
             </div>
-          </div>
 
-          <div className="space-y-3">
-            <p className="text-[11px] font-semibold tracking-wider text-rose-700 uppercase">
-              Negative &amp; Safety Warning States
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {WARNING_SAMPLES.map((sample) => {
-                const Icon = sample.icon;
-                return (
-                  <Link
-                    key={sample.label}
-                    to={`/v/${encodeURIComponent(sample.payload)}`}
-                    className={`group flex flex-col rounded-xl border bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${sample.borderCls}`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${sample.iconCls}`}
-                      >
-                        <Icon className="h-4.5 w-4.5" />
-                      </span>
-                      <span
-                        className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${sample.tagCls}`}
-                      >
-                        {sample.tag}
-                      </span>
+            {samplesLoading ? (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-36 w-full rounded-xl" />
+                ))}
+              </div>
+            ) : (
+              <>
+                {validSamples.length > 0 && (
+                  <div className="space-y-3">
+                    <p className="text-[11px] font-semibold tracking-wider text-emerald-700 uppercase">
+                      Authentic &amp; Valid Outcomes
+                    </p>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                      {validSamples.map((sample) => {
+                        const style = SAMPLE_STYLES[sample.key] ?? DEFAULT_SAMPLE_STYLE;
+                        const Icon = style.icon;
+                        return (
+                          <Link
+                            key={sample.key}
+                            to={`/v/${encodeURIComponent(sample.payload)}`}
+                            className={`group flex flex-col rounded-xl border bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${style.borderCls}`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${style.iconCls}`}
+                              >
+                                <Icon className="h-4.5 w-4.5" />
+                              </span>
+                              <span
+                                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${style.tagCls}`}
+                              >
+                                {sample.tag}
+                              </span>
+                            </div>
+                            <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-brand-800">
+                              {sample.label}
+                            </h3>
+                            <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                              {sample.batch}
+                            </p>
+                            <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                              {sample.detail}
+                            </p>
+                            <span className="mt-auto pt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
+                              Inspect passport
+                              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                            </span>
+                          </Link>
+                        );
+                      })}
                     </div>
-                    <h3 className="mt-3 text-sm font-semibold text-slate-900">{sample.label}</h3>
-                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">{sample.batch}</p>
-                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{sample.detail}</p>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+                  </div>
+                )}
+
+                {warningSamples.length > 0 && (
+                  <div className="space-y-3">
+                    <p className="text-[11px] font-semibold tracking-wider text-rose-700 uppercase">
+                      Negative &amp; Safety Warning States
+                    </p>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                      {warningSamples.map((sample) => {
+                        const style = SAMPLE_STYLES[sample.key] ?? DEFAULT_SAMPLE_STYLE;
+                        const Icon = style.icon;
+                        return (
+                          <Link
+                            key={sample.key}
+                            to={`/v/${encodeURIComponent(sample.payload)}`}
+                            className={`group flex flex-col rounded-xl border bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${style.borderCls}`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${style.iconCls}`}
+                              >
+                                <Icon className="h-4.5 w-4.5" />
+                              </span>
+                              <span
+                                className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${style.tagCls}`}
+                              >
+                                {sample.tag}
+                              </span>
+                            </div>
+                            <h3 className="mt-3 text-sm font-semibold text-slate-900">
+                              {sample.label}
+                            </h3>
+                            <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                              {sample.batch}
+                            </p>
+                            <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                              {sample.detail}
+                            </p>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
 
         {/* Consumer FAQ Accordion */}
         <Card className="overflow-hidden">

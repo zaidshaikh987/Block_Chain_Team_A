@@ -85,6 +85,34 @@ export class PublicController {
 
   @Public()
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Get('samples')
+  @ApiOperation({
+    summary: 'List seeded demo QR verification payloads signed with the live QR_HMAC_SECRET',
+  })
+  @ApiResponse({
+    status: 200,
+    schema: {
+      example: {
+        data: [
+          {
+            key: 'activeAnchored',
+            category: 'valid',
+            label: 'Authentic (Anchored)',
+            batch: 'BATCH-2026-001',
+            detail: 'At Retailer · Full 4-step journey + Merkle proof',
+            tag: 'Verified',
+            payload: 'eyJ2IjoxLCJ0IjoiLi4uIn0.sig',
+          },
+        ],
+      },
+    },
+  })
+  samples() {
+    return this.qrService.getPublicSamples();
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('verify/:payload')
   @ApiOperation({
     summary: 'Verify a signed QR payload publicly (always returns 200 with authentic flag)',

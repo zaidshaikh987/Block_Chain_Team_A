@@ -258,6 +258,7 @@ export function createSupplyChainClient(options: ApiClientOptions) {
       proof: (id: string) => request('GET', \`/api/v1/ledger/batches/\${id}/proof\`),
     },
     public: {
+      samples: () => request('GET', '/api/v1/public/samples', { skipAuthRefresh: true }),
       verify: (payload: string) =>
         request('GET', \`/api/v1/public/verify/\${encodeURIComponent(payload)}\`, { skipAuthRefresh: true }),
       health: () => request('GET', '/api/v1/public/health', { skipAuthRefresh: true }),

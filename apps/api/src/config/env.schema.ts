@@ -50,6 +50,7 @@ export const envSchema = z
     SMTP_FROM: z.string().email().default('no-reply@supplychain.local'),
 
     PUBLIC_BASE_URL: z.string().url().default('http://localhost:3000'),
+    PUBLIC_DEMO_SAMPLES_ENABLED: booleanString.default(true),
     OPENAPI_GEN: booleanString.default(false),
   })
   .superRefine((env, ctx) => {

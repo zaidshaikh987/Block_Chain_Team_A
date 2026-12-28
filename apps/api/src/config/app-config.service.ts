@@ -162,6 +162,10 @@ export class AppConfigService {
     return this.config.get('PUBLIC_BASE_URL', { infer: true }).replace(/\/+$/, '');
   }
 
+  get publicDemoSamplesEnabled(): boolean {
+    return this.config.get('PUBLIC_DEMO_SAMPLES_ENABLED', { infer: true });
+  }
+
   get openApiGen(): boolean {
     return this.config.get('OPENAPI_GEN', { infer: true });
   }
