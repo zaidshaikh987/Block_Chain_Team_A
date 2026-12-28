@@ -72,7 +72,6 @@ export function PublicVerifyPage() {
     setLoading(true);
     setTransportError(null);
     try {
-      // CRITICAL RULE (docs/frontend/07):
       // HTTP 200 is returned for BOTH authentic and negative outcomes.
       // Always branch on body.authentic and body.reason — NEVER on HTTP status!
       const result = (await api.public.verify(payload)) as PublicVerificationResponse;

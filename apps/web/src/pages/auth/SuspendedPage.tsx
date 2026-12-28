@@ -7,7 +7,7 @@ export function SuspendedPage() {
   const { localSignOut } = useAuth();
   const navigate = useNavigate();
 
-  // Per docs/frontend/01: POST /auth/logout also returns 403 ORG_SUSPENDED,
+  // POST /auth/logout returns 403 ORG_SUSPENDED for suspended orgs,
   // so clear local state directly and return to /login.
   const handleBackToLogin = () => {
     localSignOut();

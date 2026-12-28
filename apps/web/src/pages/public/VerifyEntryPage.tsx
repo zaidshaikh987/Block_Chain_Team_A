@@ -24,7 +24,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, Card, Textarea } from '@/components/ui';
 import { extractQrPayload } from '@/lib/format';
 
-// Verbatim demo payloads from docs/frontend/08-fixtures-and-demo-states.md
+// Local seed demo payloads (signed with default .env.example QR_HMAC_SECRET)
 const VALID_SAMPLES = [
   {
     label: 'Authentic (Anchored)',

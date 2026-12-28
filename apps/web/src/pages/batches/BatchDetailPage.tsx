@@ -179,7 +179,7 @@ export function BatchDetailPage() {
 
   const hasTransfers = history.some((e) => e.type === 'TRANSFER_INITIATED');
   const canEditBatch = isOwnerManufacturer && batch?.status === 'ACTIVE' && !hasTransfers;
-  // Per docs/frontend/05 (linear mode): RETAILER never initiates transfer; ADMIN has no org.
+  // In linear mode, RETAILER never initiates transfers and ADMIN has no org.
   const canInitiateTransfer =
     !isAdmin && user?.role !== 'RETAILER' && isHolder && batch?.status === 'ACTIVE';
   const canRecordMilestone = !isAdmin && isHolder && !isTerminal;
@@ -347,7 +347,7 @@ export function BatchDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* DOMINANT STICKY RECALL ALERT (docs/frontend/06 §3) */}
+      {/* DOMINANT STICKY RECALL ALERT */}
       {isRecalled && batch && (
         <div
           role="alert"

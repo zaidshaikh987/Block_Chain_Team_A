@@ -34,7 +34,7 @@ export function TransfersPage() {
 
   const isManufacturer = user?.role === 'MANUFACTURER';
   const isAdmin = user?.role === 'ADMIN';
-  // Per docs/frontend/05: MANUFACTURER & ADMIN never see incoming accept queue.
+  // MANUFACTURER & ADMIN do not have an incoming accept queue.
   const canSeeIncoming = !isManufacturer && !isAdmin;
   const tab = canSeeIncoming
     ? params.get('tab') === 'all'

@@ -93,7 +93,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     { label: 'Batches', to: '/batches', icon: Boxes },
   ];
 
-  // Per docs/frontend/05-role-navigation.md:
   // MANUFACTURER never sees transfer-accept; ADMIN has no org-scoped inbox.
   if (!isManufacturer && !isAdmin) {
     coreNav.push({
