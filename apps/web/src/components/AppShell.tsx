@@ -17,6 +17,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { getInitials } from '@/lib/analytics';
 import {
   api,
   type OrganizationRecord,
@@ -231,13 +232,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <div className="border-t border-slate-200 p-3">
-        <div className="rounded-lg bg-slate-50 p-3">
-          <p className="truncate text-sm font-semibold text-slate-900">{user.fullName}</p>
-          <p className="truncate text-xs text-slate-500">{user.email}</p>
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white shadow-xs">
+              {getInitials(user.fullName)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-900">{user.fullName}</p>
+              <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => void handleSignOut()}
-            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-colors"
+            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out

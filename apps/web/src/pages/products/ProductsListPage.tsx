@@ -1,6 +1,7 @@
-import { Package, Plus, Search } from 'lucide-react';
+import { Boxes, Image, Layers, Package, Plus, Search } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import {
   Badge,
@@ -12,6 +13,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
+import { computeProductStats } from '@/lib/analytics';
 import { api, type Paginated, type ProductRecord } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import { formatCountry } from '@/lib/format';
@@ -53,6 +55,7 @@ export function ProductsListPage() {
   }, [load]);
 
   const hasFilters = Boolean(search.trim() || category.trim());
+  const stats = computeProductStats(data?.data ?? []);
 
   return (
     <div className="space-y-6">
@@ -78,6 +81,38 @@ export function ProductsListPage() {
           ) : undefined
         }
       />
+
+      {/* Catalog Analytics Strip */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <KpiCard
+          label="Products"
+          value={data?.meta.total ?? 0}
+          icon={<Package className="h-4.5 w-4.5" />}
+          accentBar="bg-brand-600"
+        />
+        <KpiCard
+          label="Linked Batches"
+          value={stats.totalBatches}
+          icon={<Boxes className="h-4.5 w-4.5" />}
+          iconBg="bg-emerald-50 text-emerald-700"
+          accentBar="bg-emerald-500"
+        />
+        <KpiCard
+          label="Categories"
+          value={stats.categoryCount}
+          icon={<Layers className="h-4.5 w-4.5" />}
+          iconBg="bg-indigo-50 text-indigo-700"
+          accentBar="bg-indigo-500"
+        />
+        <KpiCard
+          label="With Imagery"
+          value={stats.withImage}
+          sublabel="Presigned S3 / MinIO"
+          icon={<Image className="h-4.5 w-4.5" />}
+          iconBg="bg-sky-50 text-sky-700"
+          accentBar="bg-sky-500"
+        />
+      </div>
 
       <Card className="p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -119,62 +154,74 @@ export function ProductsListPage() {
           ))}
         </div>
       ) : data && data.data.length > 0 ? (
-        <Card className="overflow-hidden">
-          <div className="grid grid-cols-1 divide-y divide-slate-100 md:grid-cols-2 md:divide-y-0 md:gap-px md:bg-slate-100 lg:grid-cols-3">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {data.data.map((product) => (
               <Link
                 key={product.id}
                 to={`/products/${product.id}`}
-                className="flex flex-col bg-white p-5 transition-colors hover:bg-slate-50"
+                className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
               >
-                <div className="mb-4 flex h-32 w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-                  {product.imageUrl ? (
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <Package className="h-10 w-10 text-slate-300" />
+                <span aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-brand-600 to-teal-400" />
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="mb-4 flex h-32 w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/80">
+                    {product.imageUrl ? (
+                      <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="text-center text-slate-400">
+                        <Package className="mx-auto h-9 w-9 text-slate-300" />
+                        <p className="mt-1 font-mono text-[10px] tracking-wider uppercase">
+                          {product.category ?? 'Catalog Item'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-slate-900 group-hover:text-brand-800">
+                      {product.name}
+                    </h3>
+                    <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                      {product.productCode}
+                    </span>
+                  </div>
+                  {product.brand && (
+                    <p className="mt-1 text-xs text-slate-600">Brand: {product.brand}</p>
+                  )}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {product.category && <Badge>{product.category}</Badge>}
+                    {product._count && (
+                      <Badge className="border-brand-200 bg-brand-50 text-brand-700">
+                        {product._count.batches} {product._count.batches === 1 ? 'batch' : 'batches'}
+                      </Badge>
+                    )}
+                  </div>
+                  {product.organization && (
+                    <p className="mt-auto border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+                      {product.organization.name} · {formatCountry(product.organization.country)}
+                    </p>
                   )}
                 </div>
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900">{product.name}</h3>
-                  <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-700">
-                    {product.productCode}
-                  </span>
-                </div>
-                {product.brand && (
-                  <p className="mt-1 text-xs text-slate-600">Brand: {product.brand}</p>
-                )}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {product.category && <Badge>{product.category}</Badge>}
-                  {product._count && (
-                    <Badge className="bg-brand-50 text-brand-700 border-brand-200">
-                      {product._count.batches} {product._count.batches === 1 ? 'batch' : 'batches'}
-                    </Badge>
-                  )}
-                </div>
-                {product.organization && (
-                  <p className="mt-auto pt-3 text-[11px] text-slate-500">
-                    {product.organization.name} · {formatCountry(product.organization.country)}
-                  </p>
-                )}
               </Link>
             ))}
           </div>
-          <Pagination
-            page={data.meta.page}
-            totalPages={data.meta.totalPages}
-            total={data.meta.total}
-            limit={data.meta.limit}
-            onPageChange={setPage}
-            onLimitChange={(next) => {
-              setLimit(next);
-              setPage(1);
-            }}
-          />
-        </Card>
+          <Card className="overflow-hidden">
+            <Pagination
+              page={data.meta.page}
+              totalPages={data.meta.totalPages}
+              total={data.meta.total}
+              limit={data.meta.limit}
+              onPageChange={setPage}
+              onLimitChange={(next) => {
+                setLimit(next);
+                setPage(1);
+              }}
+            />
+          </Card>
+        </div>
       ) : (
         <EmptyState
           icon={<Package className="h-6 w-6" />}

@@ -58,18 +58,19 @@
   button:disabled {
     cursor: not-allowed;
   }
+}
 
-  select.vc-select {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-image: none;
-  }
+select.vc-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: none !important;
+}
 
-  select.vc-select::-ms-expand,
-  select.vc-select::picker-icon {
-    display: none;
-  }
+select.vc-select::-ms-expand,
+select.vc-select::picker-icon {
+  display: none !important;
+  content: none !important;
 }
 
 /* Subtle custom scrollbars for code/tables/sidebar */

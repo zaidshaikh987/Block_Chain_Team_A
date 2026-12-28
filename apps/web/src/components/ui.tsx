@@ -348,13 +348,13 @@ export function Select({
   hint?: string;
 }) {
   const select = (
-    <div className="relative overflow-hidden rounded-lg">
+    <div className="relative h-10 overflow-hidden rounded-lg">
       <select
         id={id}
         aria-invalid={Boolean(error)}
         className={cn(
           INPUT_BASE,
-          'vc-select h-10 appearance-none bg-white pr-9 leading-5 cursor-pointer',
+          'vc-select h-10 appearance-none bg-white py-0 pr-9 leading-10 cursor-pointer',
           error && 'border-red-400 bg-red-50/30',
           className,
         )}

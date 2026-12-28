@@ -1,22 +1,36 @@
+import type { Role } from '@supply-chain/contracts';
 import {
+  Activity,
+  AlertOctagon,
   ArrowRight,
   Boxes,
   Building2,
   ClipboardList,
+  Eye,
+  Factory,
   Inbox,
   Package,
   Plus,
   QrCode,
   ShieldCheck,
+  ShoppingBag,
+  Store,
   Truck,
+  Warehouse,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ColumnBarChart,
+  DonutChart,
+  ExpiryHealthCard,
+  HorizontalBarChart,
+  KpiCard,
+} from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import {
   Badge,
   Card,
-  PageHeader,
   Skeleton,
   StageBadge,
   StatusPill,
@@ -24,7 +38,23 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import {
+  computeAnchorColumnSeries,
+  computeAnchorStats,
+  computeBatchStatusSlices,
+  computeExpiryBuckets,
+  computeOrgStatusSlices,
+  computeOrgTypeCounts,
+  computeScansByBatch,
+  computeStageDistribution,
+  computeTotalScans,
+  computeTotalUnits,
+  computeTransferStatusSlices,
+  pct,
+} from '@/lib/analytics';
+import {
   api,
+  type AnchorRecord,
+  type AuditLogRecord,
   type BatchRecord,
   type HealthReadyResponse,
   type OrganizationRecord,
@@ -33,52 +63,128 @@ import {
   type TransferRecord,
 } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
-import { formatDate, formatRelativeTime } from '@/lib/format';
+import {
+  formatCountry,
+  formatDate,
+  formatRelativeTime,
+  isExpired,
+  ORG_TYPE_META,
+} from '@/lib/format';
+
+const ROLE_THEME: Record<
+  Role,
+  {
+    banner: string;
+    pill: string;
+    eyebrow: string;
+    subtitle: string;
+    icon: typeof Factory;
+  }
+> = {
+  ADMIN: {
+    banner: 'from-slate-900 via-slate-800 to-teal-950',
+    pill: 'bg-white/10 text-teal-100 border-white/15',
+    eyebrow: 'System Administration Command',
+    subtitle: 'Monitor partner KYB approvals, Merkle root anchoring health, and global security audits.',
+    icon: ShieldCheck,
+  },
+  MANUFACTURER: {
+    banner: 'from-teal-950 via-brand-800 to-emerald-800',
+    pill: 'bg-white/15 text-emerald-50 border-white/20',
+    eyebrow: 'Manufacturing Origin Hub',
+    subtitle: 'Register SKUs, mint genesis custody hashes, monitor QR scans, and dispatch outbound batches.',
+    icon: Factory,
+  },
+  DISTRIBUTOR: {
+    banner: 'from-amber-950 via-amber-800 to-orange-800',
+    pill: 'bg-white/15 text-amber-50 border-white/20',
+    eyebrow: 'Distribution Transit Hub',
+    subtitle: 'Accept incoming manufacturer dispatches, verify SLA windows, and route stock to warehouses.',
+    icon: Truck,
+  },
+  WAREHOUSE: {
+    banner: 'from-slate-900 via-indigo-900 to-indigo-800',
+    pill: 'bg-white/15 text-indigo-100 border-white/20',
+    eyebrow: 'Warehouse & Cold-Chain Hub',
+    subtitle: 'Receive custody handoffs, log storage milestones, monitor expiry horizons, and dispatch to retail.',
+    icon: Warehouse,
+  },
+  RETAILER: {
+    banner: 'from-slate-900 via-sky-900 to-cyan-800',
+    pill: 'bg-white/15 text-sky-50 border-white/20',
+    eyebrow: 'Retail Point-of-Sale Hub',
+    subtitle: 'Accept verified deliveries, monitor shelf-life health, track customer QR scans, and mark batches sold.',
+    icon: Store,
+  },
+};
+
+const STATUS_BORDER_STRIPE: Record<BatchRecord['status'], string> = {
+  ACTIVE: 'border-l-emerald-500',
+  IN_TRANSIT: 'border-l-amber-500',
+  SOLD: 'border-l-blue-600',
+  RECALLED: 'border-l-red-600',
+};
 
 export function DashboardPage() {
   const { user, handleApiError } = useAuth();
-  const [batches, setBatches] = useState<Paginated<BatchRecord> | null>(null);
+
+  const [batchesRes, setBatchesRes] = useState<Paginated<BatchRecord> | null>(null);
   const [productsCount, setProductsCount] = useState<number>(0);
-  const [incoming, setIncoming] = useState<Paginated<TransferRecord> | null>(null);
-  const [pendingOrgs, setPendingOrgs] = useState<number | null>(null);
+  const [transfersRes, setTransfersRes] = useState<Paginated<TransferRecord> | null>(null);
+  const [incomingPending, setIncomingPending] = useState<TransferRecord[]>([]);
+  const [orgsRes, setOrgsRes] = useState<Paginated<OrganizationRecord> | null>(null);
+  const [anchorsRes, setAnchorsRes] = useState<Paginated<AnchorRecord> | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [health, setHealth] = useState<HealthReadyResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const isAdmin = user?.role === 'ADMIN';
-  const isManufacturer = user?.role === 'MANUFACTURER';
+  const role: Role = user?.role ?? 'MANUFACTURER';
+  const isAdmin = role === 'ADMIN';
+  const isManufacturer = role === 'MANUFACTURER';
+  const isRetailer = role === 'RETAILER';
+  const theme = ROLE_THEME[role];
+  const HeroIcon = theme.icon;
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [batchRes, prodRes] = await Promise.all([
-        api.batches.list({ page: 1, limit: 5, sort: '-updatedAt' }) as Promise<
+      const [bRes, pRes, tRes] = await Promise.all([
+        api.batches.list({ page: 1, limit: 100, sort: '-updatedAt' }) as Promise<
           Paginated<BatchRecord>
         >,
         api.products.list({ page: 1, limit: 1 }) as Promise<Paginated<ProductRecord>>,
+        api.custody.listTransfers({ page: 1, limit: 100 }) as Promise<Paginated<TransferRecord>>,
       ]);
-      setBatches(batchRes);
-      setProductsCount(prodRes.meta.total);
+      setBatchesRes(bRes);
+      setProductsCount(pRes.meta.total);
+      setTransfersRes(tRes);
 
       if (!isManufacturer && !isAdmin) {
-        const incRes = (await api.custody.listTransfers({
+        const inc = (await api.custody.listTransfers({
           incoming: true,
           status: 'PENDING',
           page: 1,
           limit: 5,
         })) as Paginated<TransferRecord>;
-        setIncoming(incRes);
+        setIncomingPending(inc.data);
       }
 
       if (isAdmin) {
-        const [orgsRes, readyRes] = await Promise.all([
-          api.organizations.list({ status: 'PENDING', page: 1, limit: 1 }) as Promise<
-            Paginated<OrganizationRecord>
+        const [oRes, aRes, logRes, readyRes] = await Promise.all([
+          api.organizations.list({ page: 1, limit: 100 }) as Promise<Paginated<OrganizationRecord>>,
+          api.organizations.anchors({ page: 1, limit: 20, sort: '-createdAt' }) as Promise<
+            Paginated<AnchorRecord>
+          >,
+          api.organizations.auditLogs({ page: 1, limit: 6, sort: '-createdAt' }) as Promise<
+            Paginated<AuditLogRecord>
           >,
           api.health.ready().catch(() => null) as Promise<HealthReadyResponse | null>,
         ]);
-        setPendingOrgs(orgsRes.meta.total);
+        setOrgsRes(oRes);
+        setAnchorsRes(aRes);
+        setAuditLogs(logRes.data);
         setHealth(readyRes);
       }
     } catch (err: unknown) {
@@ -93,234 +199,556 @@ export function DashboardPage() {
     void load();
   }, [load]);
 
-  const activeCount = batches?.data.filter((b) => b.status === 'ACTIVE').length ?? 0;
-  const inTransitCount = batches?.data.filter((b) => b.status === 'IN_TRANSIT').length ?? 0;
+  const batches = batchesRes?.data ?? [];
+  const transfers = transfersRes?.data ?? [];
+  const orgs = orgsRes?.data ?? [];
+  const anchors = anchorsRes?.data ?? [];
+
+  const statusSlices = computeBatchStatusSlices(batches);
+  const stageSlices = computeStageDistribution(batches);
+  const expiryBuckets = computeExpiryBuckets(batches);
+  const totalScans = computeTotalScans(batches);
+  const totalUnits = computeTotalUnits(batches);
+  const scansByBatch = computeScansByBatch(batches, 6);
+  const transferSlices = computeTransferStatusSlices(transfers);
+  const orgSlices = computeOrgStatusSlices(orgs);
+  const orgTypes = computeOrgTypeCounts(orgs);
+  const anchorStats = computeAnchorStats(anchors);
+  const anchorSeries = computeAnchorColumnSeries(anchors, 6);
+
+  const activeCount = batches.filter((b) => b.status === 'ACTIVE').length;
+  const soldCount = batches.filter((b) => b.status === 'SOLD').length;
+  const recalledCount = batches.filter((b) => b.status === 'RECALLED').length;
+  const pendingOrgs = orgs.filter((o) => o.status === 'PENDING');
+  const pendingTransfersCount = transfers.filter((t) => t.status === 'PENDING').length;
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow={user?.organization ? user.organization.name : 'Administration'}
-        title={`Welcome back, ${user?.fullName.split(' ')[0] ?? 'Partner'}`}
-        description={
-          isAdmin
-            ? 'Review partner approvals, monitor Merkle root anchors, and audit supply-chain activity.'
-            : isManufacturer
-              ? 'Register products, create genesis batches, and dispatch custody transfers with signed QR codes.'
-              : 'Review incoming custody handoffs, log handling milestones, and verify batch provenance.'
-        }
-        actions={
-          <>
+      {/* Role-Tailored Hero Banner */}
+      <section
+        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${theme.banner} p-6 text-white shadow-md sm:p-7`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 h-60 w-60 rounded-full bg-white/10 blur-2xl"
+        />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wider uppercase ${theme.pill}`}
+              >
+                <HeroIcon className="h-3.5 w-3.5" />
+                {theme.eyebrow}
+              </span>
+              {user?.organization?.country && (
+                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${theme.pill}`}>
+                  {formatCountry(user.organization.country)}
+                </span>
+              )}
+              {isAdmin && health && (
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                    health.status === 'ready'
+                      ? 'border-emerald-300/40 bg-emerald-500/20 text-emerald-100'
+                      : 'border-red-300/40 bg-red-500/20 text-red-100'
+                  }`}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                  DB {health.database.toUpperCase()} · {health.chainMode} · {health.workflowMode}
+                </span>
+              )}
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Welcome back, {user?.fullName.split(' ')[0] ?? 'Partner'}
+            </h1>
+            <p className="text-sm text-white/80 leading-relaxed">{theme.subtitle}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {isManufacturer && (
               <>
                 <Link
                   to="/products/new"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/20"
                 >
                   <Plus className="h-4 w-4" />
                   New Product
                 </Link>
                 <Link
                   to="/batches/new"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-100"
                 >
                   <Plus className="h-4 w-4" />
                   Create Batch
                 </Link>
               </>
             )}
+            {!isManufacturer && !isAdmin && (
+              <Link
+                to="/transfers?tab=incoming"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-100"
+              >
+                <Inbox className="h-4 w-4" />
+                Incoming Inbox
+                {incomingPending.length > 0 && (
+                  <span className="ml-1 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {incomingPending.length}
+                  </span>
+                )}
+              </Link>
+            )}
             {isAdmin && (
               <Link
-                to="/admin/organizations"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
+                to="/admin/organizations?status=PENDING"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-100"
               >
                 <Building2 className="h-4 w-4" />
-                Review Organizations
+                Review Queue
+                {pendingOrgs.length > 0 && (
+                  <span className="ml-1 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {pendingOrgs.length}
+                  </span>
+                )}
               </Link>
             )}
             <Link
               to="/verify"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/20"
             >
               <QrCode className="h-4 w-4" />
               Public Check
             </Link>
-          </>
-        }
-      />
+          </div>
+        </div>
+      </section>
 
       {error && <ErrorBanner message={error} onRetry={() => void load()} />}
 
-      {/* KPI Grid */}
+      {/* KPI Strip (4 Role-Tailored Cards with Progress Rings) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wider">Products</span>
-            <Package className="h-4 w-4 text-brand-600" />
-          </div>
-          {loading ? (
-            <Skeleton className="mt-3 h-8 w-16" />
-          ) : (
-            <p className="mt-2 text-2xl font-bold text-slate-900">{productsCount}</p>
-          )}
-          <Link to="/products" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline">
-            View catalog <ArrowRight className="h-3 w-3" />
-          </Link>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wider">Tracked Batches</span>
-            <Boxes className="h-4 w-4 text-emerald-600" />
-          </div>
-          {loading ? (
-            <Skeleton className="mt-3 h-8 w-16" />
-          ) : (
-            <p className="mt-2 text-2xl font-bold text-slate-900">{batches?.meta.total ?? 0}</p>
-          )}
-          <p className="mt-2 text-xs text-slate-500">
-            {activeCount} active · {inTransitCount} in transit (recent)
-          </p>
-        </Card>
-
-        {!isManufacturer && !isAdmin && (
-          <Card className="p-5">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-medium uppercase tracking-wider">Incoming Pending</span>
-              <Inbox className="h-4 w-4 text-amber-600" />
-            </div>
-            {loading ? (
-              <Skeleton className="mt-3 h-8 w-16" />
-            ) : (
-              <p className="mt-2 text-2xl font-bold text-slate-900">{incoming?.meta.total ?? 0}</p>
-            )}
-            <Link
-              to="/transfers?tab=incoming"
-              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
-            >
-              Open inbox <ArrowRight className="h-3 w-3" />
+        <KpiCard
+          label="Tracked Batches"
+          value={loading ? <Skeleton className="h-7 w-14" /> : (batchesRes?.meta.total ?? 0)}
+          sublabel={`${totalUnits.toLocaleString()} total units across batches`}
+          icon={<Boxes className="h-5 w-5" />}
+          iconBg="bg-brand-50 text-brand-700"
+          accentBar="bg-brand-600"
+          ring={
+            loading
+              ? undefined
+              : { percent: pct(activeCount, batches.length), color: '#10b981' }
+          }
+          footer={
+            <Link to="/batches" className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
+              {activeCount} active · {recalledCount} recalled <ArrowRight className="h-3 w-3" />
             </Link>
-          </Card>
-        )}
+          }
+        />
 
-        {isManufacturer && (
-          <Card className="p-5">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-medium uppercase tracking-wider">Outbound Custody</span>
-              <Truck className="h-4 w-4 text-amber-600" />
-            </div>
-            <p className="mt-2 text-sm font-semibold text-slate-900">Linear Chain</p>
-            <Link
-              to="/transfers"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
-            >
-              Manage transfers <ArrowRight className="h-3 w-3" />
-            </Link>
-          </Card>
-        )}
-
-        {isAdmin && (
-          <Card className="p-5">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-medium uppercase tracking-wider">Pending Approvals</span>
-              <Building2 className="h-4 w-4 text-amber-600" />
-            </div>
-            {loading ? (
-              <Skeleton className="mt-3 h-8 w-16" />
-            ) : (
-              <p className="mt-2 text-2xl font-bold text-slate-900">{pendingOrgs ?? 0}</p>
-            )}
-            <Link
-              to="/admin/organizations?status=PENDING"
-              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
-            >
-              Review queue <ArrowRight className="h-3 w-3" />
-            </Link>
-          </Card>
-        )}
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wider">
-              {isAdmin ? 'System Health' : 'Integrity Layer'}
-            </span>
-            <ShieldCheck className="h-4 w-4 text-brand-600" />
-          </div>
-          {isAdmin && health ? (
-            <div className="mt-2 space-y-1.5">
-              <Badge
-                className={
-                  health.status === 'ready'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-red-200 bg-red-50 text-red-700'
-                }
-              >
-                DB: {health.database.toUpperCase()}
-              </Badge>
-              <p className="text-[11px] text-slate-500">
-                Chain: <span className="font-mono">{health.chainMode}</span> · Mode:{' '}
-                <span className="font-mono">{health.workflowMode}</span>
-              </p>
-            </div>
-          ) : (
-            <>
-              <p className="mt-2 text-sm font-semibold text-slate-900">SHA-256 + Merkle</p>
+        {isAdmin ? (
+          <KpiCard
+            label="Partner Organizations"
+            value={loading ? <Skeleton className="h-7 w-14" /> : (orgsRes?.meta.total ?? 0)}
+            sublabel={`${pendingOrgs.length} awaiting KYB approval`}
+            icon={<Building2 className="h-5 w-5" />}
+            iconBg="bg-amber-50 text-amber-700"
+            accentBar="bg-amber-500"
+            ring={
+              loading
+                ? undefined
+                : {
+                    percent: pct(
+                      orgs.filter((o) => o.status === 'APPROVED').length,
+                      orgs.length,
+                    ),
+                    color: '#10b981',
+                  }
+            }
+            footer={
               <Link
-                to={isAdmin ? '/admin/oversight' : '/batches'}
-                className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
+                to="/admin/organizations"
+                className="inline-flex items-center gap-1 font-medium text-amber-700 hover:underline"
               >
-                {isAdmin ? 'View anchors' : 'Verify batches'} <ArrowRight className="h-3 w-3" />
+                Manage approvals <ArrowRight className="h-3 w-3" />
               </Link>
-            </>
-          )}
-        </Card>
+            }
+          />
+        ) : (
+          <KpiCard
+            label="Product Lines"
+            value={loading ? <Skeleton className="h-7 w-14" /> : productsCount}
+            sublabel={isManufacturer ? 'Registered under your plant' : 'Linked to handled batches'}
+            icon={<Package className="h-5 w-5" />}
+            iconBg="bg-teal-50 text-teal-700"
+            accentBar="bg-teal-600"
+            footer={
+              <Link to="/products" className="inline-flex items-center gap-1 font-medium text-teal-700 hover:underline">
+                Open catalog <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          />
+        )}
+
+        {isAdmin ? (
+          <KpiCard
+            label="Anchored Events"
+            value={loading ? <Skeleton className="h-7 w-14" /> : anchorStats.totalEvents}
+            sublabel={`${anchorStats.anchoredCount} ${anchorStats.anchoredCount === 1 ? 'root' : 'roots'} · ${anchorStats.failedCount} failed`}
+            icon={<ShieldCheck className="h-5 w-5" />}
+            iconBg="bg-emerald-50 text-emerald-700"
+            accentBar="bg-emerald-600"
+            footer={
+              <Link to="/admin/oversight" className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline">
+                Inspect Merkle roots <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          />
+        ) : isRetailer ? (
+          <KpiCard
+            label="Sold Through"
+            value={loading ? <Skeleton className="h-7 w-14" /> : soldCount}
+            sublabel="Terminal customer sales completed"
+            icon={<ShoppingBag className="h-5 w-5" />}
+            iconBg="bg-blue-50 text-blue-700"
+            accentBar="bg-blue-600"
+            ring={loading ? undefined : { percent: pct(soldCount, batches.length), color: '#2563eb' }}
+            footer={
+              <Link to="/batches" className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline">
+                View sold batches <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          />
+        ) : (
+          <KpiCard
+            label={isManufacturer ? 'Pending Transfers' : 'Incoming Queue'}
+            value={
+              loading ? (
+                <Skeleton className="h-7 w-14" />
+              ) : isManufacturer ? (
+                pendingTransfersCount
+              ) : (
+                incomingPending.length
+              )
+            }
+            sublabel={`${transfersRes?.meta.total ?? 0} total recorded handoffs`}
+            icon={<Inbox className="h-5 w-5" />}
+            iconBg="bg-amber-50 text-amber-700"
+            accentBar="bg-amber-500"
+            footer={
+              <Link
+                to={isManufacturer ? '/transfers' : '/transfers?tab=incoming'}
+                className="inline-flex items-center gap-1 font-medium text-amber-700 hover:underline"
+              >
+                {isManufacturer ? 'Track dispatches' : 'Open inbox'} <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          />
+        )}
+
+        <KpiCard
+          label="Customer QR Scans"
+          value={loading ? <Skeleton className="h-7 w-14" /> : totalScans.toLocaleString()}
+          sublabel={expiryBuckets.expired > 0 ? `${expiryBuckets.expired} batch(es) past expiry` : 'All tracked shelf-lives current'}
+          icon={<Eye className="h-5 w-5" />}
+          iconBg={expiryBuckets.expired > 0 ? 'bg-red-50 text-red-700' : 'bg-sky-50 text-sky-700'}
+          accentBar={expiryBuckets.expired > 0 ? 'bg-red-500' : 'bg-sky-600'}
+          footer={
+            <Link to="/verify" className="inline-flex items-center gap-1 font-medium text-sky-700 hover:underline">
+              Open QR verifier <ArrowRight className="h-3 w-3" />
+            </Link>
+          }
+        />
       </div>
 
-      {/* Pending Incoming Preview */}
+      {/* Analytics Visual Figures Grid */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <Card className="p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Batch Status Breakdown</h2>
+              <p className="text-xs text-slate-500">
+                Hover a slice or legend item to inspect status counts
+              </p>
+            </div>
+            <Badge className="text-[11px]">{batches.length} tracked</Badge>
+          </div>
+          {loading ? (
+            <Skeleton className="h-44 w-full" />
+          ) : (
+            <DonutChart slices={statusSlices} centerLabel="Batches" />
+          )}
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Supply Chain Stage Funnel</h2>
+              <p className="text-xs text-slate-500">Current physical custody stage across batches</p>
+            </div>
+            <Badge className="text-[11px]">Linear Flow</Badge>
+          </div>
+          {loading ? (
+            <Skeleton className="h-44 w-full" />
+          ) : (
+            <HorizontalBarChart items={stageSlices} />
+          )}
+        </Card>
+
+        {/* Role-Specific Chart Left */}
+        {isAdmin ? (
+          <Card className="p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Partner Ecosystem Status</h2>
+                <p className="text-xs text-slate-500">KYB approval standing across registered orgs</p>
+              </div>
+              <Link to="/admin/organizations" className="text-xs font-medium text-brand-700 hover:underline">
+                Manage →
+              </Link>
+            </div>
+            {loading ? (
+              <Skeleton className="h-44 w-full" />
+            ) : (
+              <div className="space-y-4">
+                <DonutChart slices={orgSlices} centerLabel="Orgs" />
+                <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 sm:grid-cols-4">
+                  {(['MANUFACTURER', 'DISTRIBUTOR', 'WAREHOUSE', 'RETAILER'] as const).map((t) => (
+                    <div key={t} className="rounded-lg bg-slate-50 px-2.5 py-2 text-center">
+                      <p className="text-base font-bold text-slate-900 tabular-nums">{orgTypes[t]}</p>
+                      <p className="truncate text-[10px] font-medium text-slate-500">
+                        {ORG_TYPE_META[t].label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Card>
+        ) : isManufacturer || isRetailer ? (
+          <Card className="p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">QR Verification Scans by Batch</h2>
+                <p className="text-xs text-slate-500">Consumer scan engagement across top batches</p>
+              </div>
+              <Badge className="text-[11px] bg-brand-50 text-brand-700 border-brand-200">
+                {totalScans} total
+              </Badge>
+            </div>
+            {loading ? (
+              <Skeleton className="h-44 w-full" />
+            ) : (
+              <ColumnBarChart
+                items={scansByBatch}
+                emptyText="No public QR scans recorded yet — scan a batch label to populate analytics."
+                unitLabel="scans"
+              />
+            )}
+          </Card>
+        ) : (
+          <Card className="p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Transfer Pipeline by Status</h2>
+                <p className="text-xs text-slate-500">Custody handoff throughput and SLA outcomes</p>
+              </div>
+              <Link to="/transfers" className="text-xs font-medium text-brand-700 hover:underline">
+                View all →
+              </Link>
+            </div>
+            {loading ? (
+              <Skeleton className="h-44 w-full" />
+            ) : (
+              <ColumnBarChart
+                items={transferSlices}
+                emptyText="No custody transfers recorded yet."
+              />
+            )}
+          </Card>
+        )}
+
+        {/* Role-Specific Chart Right */}
+        {isAdmin ? (
+          <Card className="p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Merkle Anchoring Activity</h2>
+                <p className="text-xs text-slate-500">
+                  Events committed per anchor cycle (avg {anchorStats.avgEvents}/root)
+                </p>
+              </div>
+              <Link to="/admin/oversight" className="text-xs font-medium text-brand-700 hover:underline">
+                Logs →
+              </Link>
+            </div>
+            {loading ? (
+              <Skeleton className="h-44 w-full" />
+            ) : (
+              <ColumnBarChart
+                items={anchorSeries}
+                emptyText="No Merkle root anchors submitted yet."
+                unitLabel="events"
+              />
+            )}
+          </Card>
+        ) : (
+          <Card className="p-5 sm:p-6 flex flex-col justify-between">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">Shelf-Life &amp; Expiry Horizon</h2>
+                <p className="text-xs text-slate-500">Batch expiration urgency windows</p>
+              </div>
+              {expiryBuckets.expired > 0 && (
+                <Badge className="border-red-200 bg-red-50 text-red-700">
+                  <AlertOctagon className="h-3 w-3" />
+                  {expiryBuckets.expired} expired
+                </Badge>
+              )}
+            </div>
+            {loading ? (
+              <Skeleton className="h-36 w-full" />
+            ) : (
+              <ExpiryHealthCard buckets={expiryBuckets} />
+            )}
+          </Card>
+        )}
+      </div>
+
+      {/* Actionable Secondary Panel */}
+      {isAdmin && (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {/* Pending Approvals */}
+          <Card>
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-4.5 w-4.5 text-amber-600" />
+                <h2 className="text-sm font-semibold text-slate-900">Pending Approval Queue</h2>
+              </div>
+              <Link
+                to="/admin/organizations?status=PENDING"
+                className="text-xs font-medium text-brand-700 hover:underline"
+              >
+                Open queue →
+              </Link>
+            </div>
+            {loading ? (
+              <div className="p-5"><Skeleton className="h-14 w-full" /></div>
+            ) : pendingOrgs.length > 0 ? (
+              <div className="divide-y divide-slate-100">
+                {pendingOrgs.slice(0, 4).map((org) => (
+                  <div key={org.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">{org.name}</p>
+                      <p className="text-xs text-slate-500">
+                        {ORG_TYPE_META[org.type].label} · {org.email}
+                      </p>
+                    </div>
+                    <Link
+                      to={`/admin/organizations/${org.id}`}
+                      className="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-brand-700 hover:border-brand-300 hover:bg-brand-50 shrink-0"
+                    >
+                      Review →
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="px-5 py-8 text-center text-sm text-slate-500">
+                No organizations waiting for approval.
+              </p>
+            )}
+          </Card>
+
+          {/* Recent Audit Logs */}
+          <Card>
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <div className="flex items-center gap-2">
+                <Activity className="h-4.5 w-4.5 text-brand-600" />
+                <h2 className="text-sm font-semibold text-slate-900">Recent Security Audit</h2>
+              </div>
+              <Link to="/admin/oversight" className="text-xs font-medium text-brand-700 hover:underline">
+                Full log →
+              </Link>
+            </div>
+            {loading ? (
+              <div className="p-5"><Skeleton className="h-20 w-full" /></div>
+            ) : auditLogs.length > 0 ? (
+              <div className="divide-y divide-slate-100">
+                {auditLogs.slice(0, 5).map((log) => (
+                  <div key={log.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-xs">
+                    <div className="min-w-0 flex items-center gap-2">
+                      <Badge className="font-mono text-[10px] shrink-0">{log.action}</Badge>
+                      <span className="truncate text-slate-700">
+                        {log.user?.email ?? 'System / Anonymous'}
+                      </span>
+                    </div>
+                    <span className="text-slate-400 shrink-0">
+                      {formatRelativeTime(log.createdAt)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="px-5 py-8 text-center text-sm text-slate-500">No recent audit events.</p>
+            )}
+          </Card>
+        </div>
+      )}
+
       {!isManufacturer && !isAdmin && (
         <Card>
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <div className="flex items-center gap-2">
               <Inbox className="h-4.5 w-4.5 text-amber-600" />
-              <h2 className="text-sm font-semibold text-slate-900">Incoming Custody Transfers</h2>
+              <h2 className="text-sm font-semibold text-slate-900">Action Required: Incoming Transfers</h2>
             </div>
             <Link to="/transfers?tab=incoming" className="text-xs font-medium text-brand-700 hover:underline">
-              View all
+              View all →
             </Link>
           </div>
           {loading ? (
             <div className="p-5 space-y-3">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
             </div>
-          ) : incoming && incoming.data.length > 0 ? (
+          ) : incomingPending.length > 0 ? (
             <div className="divide-y divide-slate-100">
-              {incoming.data.map((tr) => (
-                <div key={tr.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900">
-                      {tr.batch?.batchNumber ?? tr.batchId.slice(0, 8)}
-                      {tr.batch?.product?.name && (
-                        <span className="ml-2 font-normal text-slate-600">
-                          {tr.batch.product.name}
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Expires {formatRelativeTime(tr.expiresAt)}
-                      {tr.note ? ` · ${tr.note}` : ''}
-                    </p>
+              {incomingPending.map((tr) => {
+                const past = isExpired(tr.expiresAt);
+                return (
+                  <div
+                    key={tr.id}
+                    className={`flex flex-wrap items-center justify-between gap-3 border-l-4 px-5 py-3.5 ${
+                      past ? 'border-l-orange-500 bg-orange-50/40' : 'border-l-amber-400'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900">
+                        <span className="font-mono">{tr.batch?.batchNumber ?? tr.batchId.slice(0, 8)}</span>
+                        {tr.batch?.product?.name && (
+                          <span className="ml-2 font-normal text-slate-600">
+                            {tr.batch.product.name}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Expires {formatRelativeTime(tr.expiresAt)}
+                        {tr.note ? ` · ${tr.note}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <TransferStatusBadge status={tr.status} />
+                      <Link
+                        to="/transfers?tab=incoming"
+                        className="inline-flex h-8 items-center rounded-md bg-brand-600 px-3 text-xs font-semibold text-white hover:bg-brand-700"
+                      >
+                        Review →
+                      </Link>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <TransferStatusBadge status={tr.status} />
-                    <Link
-                      to="/transfers?tab=incoming"
-                      className="text-xs font-semibold text-brand-700 hover:underline"
-                    >
-                      Review →
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="px-5 py-8 text-center text-sm text-slate-500">
@@ -330,71 +758,81 @@ export function DashboardPage() {
         </Card>
       )}
 
-      {/* Recent Batches */}
-      <Card>
+      {/* Upgraded Recent Batches Card */}
+      <Card className="overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2">
             <ClipboardList className="h-4.5 w-4.5 text-brand-600" />
             <h2 className="text-sm font-semibold text-slate-900">Recent Batches</h2>
           </div>
           <Link to="/batches" className="text-xs font-medium text-brand-700 hover:underline">
-            View all batches
+            View all batches →
           </Link>
         </div>
         {loading ? (
           <div className="p-5 space-y-3">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
           </div>
-        ) : batches && batches.data.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50 text-xs font-medium text-slate-500">
-                <tr>
-                  <th className="px-5 py-2.5">Batch</th>
-                  <th className="px-5 py-2.5">Product</th>
-                  <th className="px-5 py-2.5">Stage</th>
-                  <th className="px-5 py-2.5">Status</th>
-                  <th className="px-5 py-2.5">Expiry</th>
-                  <th className="px-5 py-2.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {batches.data.map((batch) => (
-                  <tr key={batch.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3 font-mono text-xs font-semibold text-slate-900">
-                      {batch.batchNumber}
-                    </td>
-                    <td className="px-5 py-3 text-slate-700">
-                      {batch.product?.name ?? '—'}
-                    </td>
-                    <td className="px-5 py-3">
-                      <StageBadge stage={batch.stage} />
-                    </td>
-                    <td className="px-5 py-3">
-                      <StatusPill status={batch.status} />
-                    </td>
-                    <td className="px-5 py-3 text-xs text-slate-600">
-                      {formatDate(batch.expiryDate)}
-                    </td>
-                    <td className="px-5 py-3 text-right">
+        ) : batches.length > 0 ? (
+          <div className="divide-y divide-slate-100">
+            {batches.slice(0, 6).map((batch) => {
+              const exp = isExpired(batch.expiryDate);
+              const scans = batch.qrTokens?.[0]?.scanCount ?? 0;
+              return (
+                <div
+                  key={batch.id}
+                  className={`flex flex-col gap-3 border-l-4 px-5 py-3.5 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:justify-between ${STATUS_BORDER_STRIPE[batch.status]}`}
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={`/batches/${batch.id}`}
-                        className="text-xs font-semibold text-brand-700 hover:underline"
+                        className="font-mono text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline"
                       >
-                        Open →
+                        {batch.batchNumber}
                       </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <StatusPill status={batch.status} className="text-[11px] px-2 py-0.5" />
+                      <StageBadge stage={batch.stage} className="text-[11px] px-1.5 py-0.5" />
+                    </div>
+                    <p className="truncate text-xs text-slate-500">
+                      {batch.product?.name ?? 'Product'} · Holder:{' '}
+                      <span className="font-medium text-slate-700">
+                        {batch.currentHolder?.name ?? '—'}
+                      </span>{' '}
+                      · Exp:{' '}
+                      <span className={exp ? 'font-semibold text-red-700' : 'text-slate-600'}>
+                        {formatDate(batch.expiryDate)}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 tabular-nums">
+                      <Eye className="h-3 w-3" />
+                      {scans}
+                    </span>
+                    <Link
+                      to={`/batches/${batch.id}?tab=qr`}
+                      title="Open QR Label"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700"
+                    >
+                      <QrCode className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      to={`/batches/${batch.id}`}
+                      className="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-brand-700 hover:border-brand-300 hover:bg-brand-50"
+                    >
+                      Open →
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         ) : (
-          <p className="px-5 py-8 text-center text-sm text-slate-500">
-            No batches tracked yet.
-          </p>
+          <p className="px-5 py-8 text-center text-sm text-slate-500">No batches tracked yet.</p>
         )}
       </Card>
     </div>

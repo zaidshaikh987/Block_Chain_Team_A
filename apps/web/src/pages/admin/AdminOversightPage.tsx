@@ -4,8 +4,9 @@ import {
   type AnchorStatus,
   type AuditAction,
 } from '@supply-chain/contracts';
-import { Anchor, ClipboardList, ShieldCheck } from 'lucide-react';
+import { Anchor, AlertCircle, CheckCircle2, ClipboardList, Layers, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { ColumnBarChart, KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import {
   AnchorStatusBadge,
@@ -19,6 +20,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
+import { computeAnchorColumnSeries, computeAnchorStats } from '@/lib/analytics';
 import { api, type AnchorRecord, type AuditLogRecord, type Paginated } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import { formatDateTime, truncateHash } from '@/lib/format';
@@ -108,6 +110,53 @@ export function AdminOversightPage() {
 
       {tab === 'anchors' ? (
         <>
+          {(() => {
+            const aStats = computeAnchorStats(anchors?.data ?? []);
+            const aSeries = computeAnchorColumnSeries(anchors?.data ?? [], 8);
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  <KpiCard
+                    label="Anchored Roots"
+                    value={aStats.anchoredCount}
+                    icon={<CheckCircle2 className="h-4.5 w-4.5" />}
+                    iconBg="bg-emerald-50 text-emerald-700"
+                    accentBar="bg-emerald-500"
+                  />
+                  <KpiCard
+                    label="Events Committed"
+                    value={aStats.totalEvents}
+                    icon={<ShieldCheck className="h-4.5 w-4.5" />}
+                    iconBg="bg-brand-50 text-brand-700"
+                    accentBar="bg-brand-600"
+                  />
+                  <KpiCard
+                    label="Avg Events / Root"
+                    value={aStats.avgEvents}
+                    icon={<Layers className="h-4.5 w-4.5" />}
+                    iconBg="bg-indigo-50 text-indigo-700"
+                    accentBar="bg-indigo-500"
+                  />
+                  <KpiCard
+                    label="Failed Cycles"
+                    value={aStats.failedCount}
+                    icon={<AlertCircle className="h-4.5 w-4.5" />}
+                    iconBg={aStats.failedCount > 0 ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-600'}
+                    accentBar={aStats.failedCount > 0 ? 'bg-red-600' : 'bg-slate-300'}
+                  />
+                </div>
+                {aSeries.length > 0 && (
+                  <Card className="p-5">
+                    <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                      Events per Anchor Cycle
+                    </h3>
+                    <ColumnBarChart items={aSeries} unitLabel="events" />
+                  </Card>
+                )}
+              </div>
+            );
+          })()}
+
           <Card className="p-4 flex items-center gap-3">
             <div className="w-52">
               <Select

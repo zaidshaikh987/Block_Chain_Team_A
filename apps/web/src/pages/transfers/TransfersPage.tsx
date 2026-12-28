@@ -1,7 +1,8 @@
 import { ERROR_CODES, TRANSFER_STATUSES, type TransferStatus } from '@supply-chain/contracts';
-import { ArrowLeftRight, ArrowRight, Ban, Check, Inbox, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Ban, Check, CheckCircle2, ClockAlert, Inbox, X, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { KpiCard } from '@/components/Charts';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import {
   Button,
@@ -203,6 +204,40 @@ export function TransfersPage() {
         </div>
       )}
 
+      {/* Queue Summary Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard
+          label="Pending"
+          value={data?.data.filter((t) => t.status === 'PENDING').length ?? 0}
+          icon={<Inbox className="h-4.5 w-4.5" />}
+          iconBg="bg-amber-50 text-amber-700"
+          accentBar="bg-amber-500"
+        />
+        <KpiCard
+          label="Accepted"
+          value={data?.data.filter((t) => t.status === 'ACCEPTED').length ?? 0}
+          icon={<CheckCircle2 className="h-4.5 w-4.5" />}
+          iconBg="bg-emerald-50 text-emerald-700"
+          accentBar="bg-emerald-500"
+        />
+        <KpiCard
+          label="Expired"
+          value={data?.data.filter((t) => t.status === 'EXPIRED').length ?? 0}
+          icon={<ClockAlert className="h-4.5 w-4.5" />}
+          iconBg="bg-orange-50 text-orange-700"
+          accentBar="bg-orange-500"
+        />
+        <KpiCard
+          label="Rejected / Cancelled"
+          value={
+            data?.data.filter((t) => t.status === 'REJECTED' || t.status === 'CANCELLED').length ?? 0
+          }
+          icon={<XCircle className="h-4.5 w-4.5" />}
+          iconBg="bg-rose-50 text-rose-700"
+          accentBar="bg-rose-500"
+        />
+      </div>
+
       <Card className="flex flex-wrap items-center gap-2 p-4">
         <button
           type="button"
@@ -253,12 +288,22 @@ export function TransfersPage() {
               const isTarget = Boolean(user?.organizationId && tr.toOrgId === user.organizationId);
               const isSender = Boolean(user?.organizationId && tr.fromOrgId === user.organizationId);
 
+              const stripe = pastExpiry
+                ? 'border-l-orange-500 bg-orange-50/40'
+                : tr.status === 'PENDING'
+                  ? 'border-l-amber-400'
+                  : tr.status === 'ACCEPTED'
+                    ? 'border-l-emerald-500'
+                    : tr.status === 'REJECTED'
+                      ? 'border-l-rose-500'
+                      : tr.status === 'EXPIRED'
+                        ? 'border-l-orange-400'
+                        : 'border-l-slate-300';
+
               return (
                 <div
                   key={tr.id}
-                  className={`flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between ${
-                    pastExpiry ? 'bg-orange-50/50' : ''
-                  }`}
+                  className={`flex flex-col gap-3 border-l-4 p-5 transition-colors hover:bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between ${stripe}`}
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
