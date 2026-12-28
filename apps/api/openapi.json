@@ -903,6 +903,140 @@
         ]
       }
     },
+    "/api/v1/organizations/users": {
+      "get": {
+        "operationId": "OrganizationsController_listUsers",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "MANUFACTURER",
+                "DISTRIBUTOR",
+                "WAREHOUSE",
+                "RETAILER",
+                "ADMIN"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "-createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "id": "22222222-2222-4222-8222-222222222200",
+                        "email": "admin@supplychain.local",
+                        "fullName": "System Administrator",
+                        "role": "ADMIN",
+                        "organizationId": null,
+                        "isActive": true,
+                        "emailVerified": true,
+                        "lastLoginAt": "2026-02-10T09:10:00.000Z",
+                        "createdAt": "2026-01-01T08:00:00.000Z",
+                        "updatedAt": "2026-02-10T09:10:00.000Z",
+                        "organization": null
+                      },
+                      {
+                        "id": "22222222-2222-4222-8222-222222222201",
+                        "email": "manufacturer@supplychain.local",
+                        "fullName": "Asha Mehta",
+                        "role": "MANUFACTURER",
+                        "organizationId": "11111111-1111-4111-8111-111111111101",
+                        "isActive": true,
+                        "emailVerified": true,
+                        "lastLoginAt": "2026-02-10T09:12:00.000Z",
+                        "createdAt": "2026-01-01T08:00:00.000Z",
+                        "updatedAt": "2026-02-10T09:12:00.000Z",
+                        "organization": {
+                          "id": "11111111-1111-4111-8111-111111111101",
+                          "name": "Apex BioPharma Labs",
+                          "type": "MANUFACTURER",
+                          "status": "APPROVED"
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "page": 1,
+                      "limit": 20,
+                      "total": 7,
+                      "totalPages": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "at": []
+          }
+        ],
+        "summary": "List all users across organizations including ADMIN accounts (ADMIN)",
+        "tags": [
+          "Organizations & Admin"
+        ]
+      }
+    },
     "/api/v1/organizations/users/{id}/role": {
       "patch": {
         "operationId": "OrganizationsController_updateUserRole",

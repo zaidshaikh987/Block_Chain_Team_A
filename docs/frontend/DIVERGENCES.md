@@ -28,10 +28,8 @@ Every item below is a confirmed difference between the frontend handoff brief (o
 - **Code does:** [package.json](../../package.json#L37) defines `"api:mock": "prism mock apps/api/openapi.json -p 4010 -h 0.0.0.0"` (port `4010`, also cited in [docs/frontend-integration.md](../frontend-integration.md)). Also `packages/contracts/client.ts` prepends `/api/v1/...` to every path, so `createSupplyChainClient({ baseUrl })` **must** receive the origin without `/api/v1` (e.g. `http://localhost:4000` or `http://localhost:4010`).
 - **Smallest backend change:** Change `-p 4010` to `-p 4015` in `package.json` if Team E standardizes on `4015`, or keep `4010` (current script default).
 
-### DIV-05 — No Global Admin User List Endpoint
-- **Brief asks for:** an Admin user management screen.
-- **Code does:** [organizations.controller.ts](../../apps/api/src/modules/organizations/organizations.controller.ts#L89-L129) exposes `PATCH /api/v1/organizations/users/:id/role` and `PATCH /api/v1/organizations/users/:id/active`, **but there is no `GET /api/v1/organizations/users` or `GET /api/v1/users` endpoint**. Users are only returned embedded inside `GET /api/v1/organizations/:id` (so org-less `ADMIN` accounts cannot be listed either).
-- **Smallest backend change:** Add `@Roles(Role.ADMIN) @Get('users')` in `OrganizationsController` supporting `?page&limit&role&isActive&organizationId`.
+### DIV-05 — Global Admin User List Endpoint *(Resolved)*
+- **Status:** Implemented `@Roles(Role.ADMIN) @Get('users')` at `GET /api/v1/organizations/users` supporting `?page&limit&sort&role&isActive&organizationId&search` (including org-less `ADMIN` accounts, excluding `passwordHash`). Exposed as `api.organizations.listUsers(query)` in `@supply-chain/contracts/client` and wired to `/admin/users`.
 
 ### DIV-06 — Active QR Payload & Token History Not Returned in `GET /batches/:id`
 - **Code does:** [batches.service.ts](../../apps/api/src/modules/batches/batches.service.ts#L275-L280) returns `qrTokens: [{ id, status, expiresAt, scanCount, lastScanAt }]` with `where: { status: 'ACTIVE' }, take: 1` — omitting the signed `payload` string and omitting `ROTATED`/`REVOKED` history.

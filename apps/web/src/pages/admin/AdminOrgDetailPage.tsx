@@ -1,5 +1,5 @@
 import { ORG_TYPES, type Role } from '@supply-chain/contracts';
-import { ArrowLeft, Building2, Info, Users } from 'lucide-react';
+import { ArrowLeft, Building2, Users } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ErrorBanner } from '@/components/ErrorBanner';
@@ -109,14 +109,14 @@ export function AdminOrgDetailPage() {
         />
       </div>
 
-      {/* Explicit DIV-05 transparency note */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-100/70 px-4 py-3 text-xs text-slate-600">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
-        <span>
-          Member users are loaded from <code className="font-mono">GET /organizations/:id</code>{' '}
-          (per DIV-05, no global <code className="font-mono">/organizations/users</code> endpoint
-          exists yet).
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-xs">
+        <span className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-brand-600" />
+          Showing users scoped to this organization.
         </span>
+        <Link to="/admin/users" className="font-semibold text-brand-700 hover:underline whitespace-nowrap">
+          View all users →
+        </Link>
       </div>
 
       {error && <ErrorBanner message={error} onRetry={() => void load()} />}

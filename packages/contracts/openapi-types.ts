@@ -277,6 +277,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all users across organizations including ADMIN accounts (ADMIN) */
+        get: operations["OrganizationsController_listUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/users/{id}/role": {
         parameters: {
             query?: never;
@@ -1513,6 +1530,33 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "PENDING" | "ANCHORED" | "FAILED";
+                sort?: string;
+                limit?: number;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    OrganizationsController_listUsers: {
+        parameters: {
+            query?: {
+                search?: string;
+                organizationId?: string;
+                isActive?: boolean;
+                role?: "MANUFACTURER" | "DISTRIBUTOR" | "WAREHOUSE" | "RETAILER" | "ADMIN";
                 sort?: string;
                 limit?: number;
                 page?: number;

@@ -74,6 +74,25 @@ export interface OrganizationDetail extends OrganizationRecord {
   users: OrgMemberUser[];
 }
 
+export interface AdminUserRecord {
+  id: string;
+  email: string;
+  fullName: string;
+  role: Role;
+  organizationId: string | null;
+  isActive: boolean;
+  emailVerified: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  organization: {
+    id: string;
+    name: string;
+    type: OrgType;
+    status: OrgStatus;
+  } | null;
+}
+
 export interface DirectoryOrg {
   id: string;
   name: string;

@@ -18,6 +18,8 @@ import {
   listAuditLogsQuerySchema,
   ListOrgsQuery,
   listOrgsQuerySchema,
+  ListUsersQuery,
+  listUsersQuerySchema,
   OrganizationResponseDto,
   UpdateMyOrgDto,
   UpdateMyOrgInput,
@@ -95,6 +97,21 @@ export class OrganizationsController {
   @ApiResponse({ status: 200, schema: { example: API_EXAMPLES.anchorsList } })
   anchors(@Query(new ZodValidationPipe(listAnchorsQuerySchema)) query: ListAnchorsQuery) {
     return this.organizationsService.listAnchors(query);
+  }
+
+  @Roles(Role.ADMIN)
+  @Get('users')
+  @ApiOperation({ summary: 'List all users across organizations including ADMIN accounts (ADMIN)' })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 20 })
+  @ApiQuery({ name: 'sort', required: false, type: String, example: '-createdAt' })
+  @ApiQuery({ name: 'role', required: false, enum: Role })
+  @ApiQuery({ name: 'isActive', required: false, type: Boolean })
+  @ApiQuery({ name: 'organizationId', required: false, type: String })
+  @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiResponse({ status: 200, schema: { example: API_EXAMPLES.adminUsersList } })
+  listUsers(@Query(new ZodValidationPipe(listUsersQuerySchema)) query: ListUsersQuery) {
+    return this.organizationsService.listUsers(query);
   }
 
   @Roles(Role.ADMIN)

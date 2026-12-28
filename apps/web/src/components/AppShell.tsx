@@ -12,6 +12,7 @@ import {
   Package,
   QrCode,
   ShieldCheck,
+  Users,
   X,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -124,6 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           icon: Building2,
           badge: pendingOrgCount > 0 ? pendingOrgCount : undefined,
         },
+        { label: 'Users', to: '/admin/users', icon: Users },
         { label: 'Oversight & Anchors', to: '/admin/oversight', icon: ClipboardList },
       ]
     : [];

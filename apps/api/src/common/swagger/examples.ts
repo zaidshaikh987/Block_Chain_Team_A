@@ -166,6 +166,43 @@ export const API_EXAMPLES = {
     updatedAt: '2026-02-10T09:15:00.000Z',
   },
 
+  adminUsersList: {
+    data: [
+      {
+        id: '22222222-2222-4222-8222-222222222200',
+        email: 'admin@supplychain.local',
+        fullName: 'System Administrator',
+        role: 'ADMIN',
+        organizationId: null,
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: '2026-02-10T09:10:00.000Z',
+        createdAt: '2026-01-01T08:00:00.000Z',
+        updatedAt: '2026-02-10T09:10:00.000Z',
+        organization: null,
+      },
+      {
+        id: '22222222-2222-4222-8222-222222222201',
+        email: 'manufacturer@supplychain.local',
+        fullName: 'Asha Mehta',
+        role: 'MANUFACTURER',
+        organizationId: '11111111-1111-4111-8111-111111111101',
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: '2026-02-10T09:12:00.000Z',
+        createdAt: '2026-01-01T08:00:00.000Z',
+        updatedAt: '2026-02-10T09:12:00.000Z',
+        organization: {
+          id: '11111111-1111-4111-8111-111111111101',
+          name: 'Apex BioPharma Labs',
+          type: 'MANUFACTURER',
+          status: 'APPROVED',
+        },
+      },
+    ],
+    meta: { page: 1, limit: 20, total: 7, totalPages: 1 },
+  },
+
   product: {
     id: '33333333-3333-4333-8333-333333333301',
     productCode: 'PRD-APEX0001',

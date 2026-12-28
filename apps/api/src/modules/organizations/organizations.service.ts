@@ -9,12 +9,21 @@ import {
   DirectoryQuery,
   ListAnchorsQuery,
   ListOrgsQuery,
+  ListUsersQuery,
   UpdateMyOrgInput,
   UpdateOrgStatusInput,
 } from './dto/organizations.dto';
 
 const ALLOWED_ORG_SORTS = ['createdAt', 'name', 'type', 'status'] as const;
 const ALLOWED_ANCHOR_SORTS = ['createdAt', 'anchoredAt', 'status', 'eventCount'] as const;
+const ALLOWED_USER_SORTS = [
+  'createdAt',
+  'email',
+  'fullName',
+  'role',
+  'isActive',
+  'lastLoginAt',
+] as const;
 
 @Injectable()
 export class OrganizationsService {
@@ -200,6 +209,63 @@ export class OrganizationsService {
         take: query.limit,
       }),
       this.prisma.anchor.count({ where }),
+    ]);
+
+    return {
+      data: rows,
+      meta: buildPaginationMeta(query.page, query.limit, total),
+    };
+  }
+
+  async listUsers(query: ListUsersQuery) {
+    const where: Prisma.UserWhereInput = {};
+    if (query.role) {
+      where.role = query.role;
+    }
+    if (query.isActive !== undefined) {
+      where.isActive = query.isActive;
+    }
+    if (query.organizationId) {
+      where.organizationId = query.organizationId;
+    }
+    if (query.search) {
+      where.OR = [
+        { email: { contains: query.search, mode: 'insensitive' } },
+        { fullName: { contains: query.search, mode: 'insensitive' } },
+      ];
+    }
+
+    const orderBy = parseSortOrder(query.sort, ALLOWED_USER_SORTS, 'createdAt', 'desc');
+    const skip = (query.page - 1) * query.limit;
+
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        orderBy,
+        skip,
+        take: query.limit,
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          role: true,
+          organizationId: true,
+          isActive: true,
+          emailVerified: true,
+          lastLoginAt: true,
+          createdAt: true,
+          updatedAt: true,
+          organization: {
+            select: {
+              id: true,
+              name: true,
+              type: true,
+              status: true,
+            },
+          },
+        },
+      }),
+      this.prisma.user.count({ where }),
     ]);
 
     return {

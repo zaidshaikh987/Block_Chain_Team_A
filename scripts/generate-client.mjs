@@ -189,6 +189,8 @@ export function createSupplyChainClient(options: ApiClientOptions) {
       getById: (id: string) => request('GET', \`/api/v1/organizations/\${id}\`),
       updateStatus: (id: string, body: unknown) =>
         request('PATCH', \`/api/v1/organizations/\${id}/status\`, { body }),
+      listUsers: (query?: Record<string, string | number | boolean | undefined>) =>
+        request('GET', '/api/v1/organizations/users', { query }),
       updateUserRole: (id: string, body: unknown) =>
         request('PATCH', \`/api/v1/organizations/users/\${id}/role\`, { body }),
       updateUserActive: (id: string, body: unknown) =>

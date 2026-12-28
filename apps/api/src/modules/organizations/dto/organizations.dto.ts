@@ -61,6 +61,18 @@ export const listAnchorsQuerySchema = paginationQuerySchema.extend({
 
 export type ListAnchorsQuery = z.infer<typeof listAnchorsQuerySchema>;
 
+export const listUsersQuerySchema = paginationQuerySchema.extend({
+  role: z.nativeEnum(Role).optional(),
+  isActive: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
+  organizationId: z.string().uuid().optional(),
+  search: z.string().max(120).trim().optional(),
+});
+
+export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
+
 export class UpdateMyOrgDto {
   @ApiPropertyOptional({ example: 'Acme Pharma Labs Pvt Ltd' })
   name?: string;

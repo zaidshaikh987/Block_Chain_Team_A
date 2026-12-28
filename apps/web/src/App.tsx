@@ -13,6 +13,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import { AdminOrgDetailPage } from '@/pages/admin/AdminOrgDetailPage';
 import { AdminOrgsPage } from '@/pages/admin/AdminOrgsPage';
 import { AdminOversightPage } from '@/pages/admin/AdminOversightPage';
+import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { PendingApprovalPage } from '@/pages/auth/PendingApprovalPage';
@@ -212,6 +213,18 @@ export function App() {
                   <AppShell>
                     <RequireRole roles={['ADMIN']}>
                       <AdminOrgDetailPage />
+                    </RequireRole>
+                  </AppShell>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <RequireAuth>
+                  <AppShell>
+                    <RequireRole roles={['ADMIN']}>
+                      <AdminUsersPage />
                     </RequireRole>
                   </AppShell>
                 </RequireAuth>
