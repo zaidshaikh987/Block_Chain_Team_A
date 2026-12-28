@@ -215,11 +215,13 @@ export class AuthController {
   }
 
   private baseCookieOptions(httpOnly: boolean, path: string, maxAge: number): CookieOptions {
+    const domain =
+      this.config.isProduction && this.config.cookieDomain ? this.config.cookieDomain : undefined;
     return {
       httpOnly,
       sameSite: 'lax',
       secure: this.config.isProduction,
-      domain: this.config.isProduction ? this.config.cookieDomain : undefined,
+      ...(domain ? { domain } : {}),
       path,
       maxAge,
     };
@@ -236,9 +238,10 @@ export class AuthController {
   }
 
   private clearSessionCookies(res: Response): void {
-    const domain = this.config.isProduction ? this.config.cookieDomain : undefined;
-    res.clearCookie('at', { path: '/', domain });
-    res.clearCookie('rt', { path: '/api/v1/auth', domain });
-    res.clearCookie('csrf', { path: '/', domain });
+    const domain =
+      this.config.isProduction && this.config.cookieDomain ? this.config.cookieDomain : undefined;
+    res.clearCookie('at', { path: '/', ...(domain ? { domain } : {}) });
+    res.clearCookie('rt', { path: '/api/v1/auth', ...(domain ? { domain } : {}) });
+    res.clearCookie('csrf', { path: '/', ...(domain ? { domain } : {}) });
   }
 }

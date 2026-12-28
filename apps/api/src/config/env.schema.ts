@@ -15,7 +15,7 @@ export const envSchema = z
     JWT_REFRESH_SECRET: z.string().min(16, 'JWT_REFRESH_SECRET must be at least 16 characters'),
     JWT_ACCESS_TTL: z.coerce.number().int().positive().default(900),
     JWT_REFRESH_TTL: z.coerce.number().int().positive().default(604800),
-    COOKIE_DOMAIN: z.string().min(1).default('localhost'),
+    COOKIE_DOMAIN: z.string().optional().default(''),
     CORS_ORIGINS: z.string().default('http://localhost:3000'),
 
     QR_HMAC_SECRET: z.string().min(16, 'QR_HMAC_SECRET must be at least 16 characters'),
