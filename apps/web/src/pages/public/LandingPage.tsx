@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronRight,
   Factory,
-  Link2,
   Lock,
   QrCode,
   ShieldCheck,
@@ -12,6 +11,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { LandingCarousel } from '@/components/LandingCarousel';
 import { useAuth } from '@/context/AuthContext';
 
 const PIPELINE = [
@@ -62,8 +62,8 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
               <ShieldCheck className="h-5 w-5" />
@@ -89,33 +89,23 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Split Hero with Illustrative Product Passport */}
-      <section className="bg-grid-slate relative overflow-hidden border-b border-slate-200 bg-white/80">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-brand-200/40 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-emerald-100/50 blur-3xl"
-        />
+      {/* Full-Width Supply Chain Stage Image Carousel ABOVE Hero Headline */}
+      <section className="bg-grid-slate relative border-b border-slate-200 bg-white/85">
+        <div className="mx-auto max-w-[1440px] px-3 pt-4 pb-10 sm:px-6 sm:pt-4 sm:pb-12 space-y-6">
+          <LandingCarousel />
 
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800 shadow-2xs">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Hybrid Hash-Chain &amp; Merkle-Anchored Provenance
-            </span>
-            <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl leading-[1.1]">
+          {/* Centered Hero Headline & CTAs */}
+          <div className="mx-auto max-w-3xl text-center space-y-3.5">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[44px] leading-[1.12]">
               Verify every batch from factory floor to customer hand.
             </h1>
-            <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 lg:mx-0">
+            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
               Supply-chain partners record append-only, SHA-256 hash-chained custody transfers
               anchored via Merkle roots to Polygon Amoy. Customers verify authenticity instantly
               with zero account or login required.
             </p>
 
-            <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row lg:justify-start">
+            <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row">
               <Link
                 to="/verify"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
@@ -138,73 +128,11 @@ export function LandingPage() {
               </Link>
             </p>
           </div>
-
-          {/* Live-feeling Illustrative Passport Preview */}
-          <div className="lg:col-span-5">
-            <div className="mx-auto max-w-sm rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-200/70">
-              <div className="rounded-xl bg-emerald-600 p-4 text-white">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                    <CheckCircle2 className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <p className="text-[10px] font-semibold tracking-wider text-emerald-100 uppercase">
-                      Sample Consumer Passport
-                    </p>
-                    <p className="text-sm font-bold">Authentic Product Verified</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3">
-                <div>
-                  <p className="text-xs font-semibold text-slate-900">Paracetamol 500mg Tablets</p>
-                  <p className="text-[11px] text-slate-500">Apex BioPharma Labs · India (IN)</p>
-                </div>
-                <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
-                  PRD-APEX0001
-                </span>
-              </div>
-
-              <div className="mt-3 space-y-2 px-1">
-                {[
-                  { stage: 'Batch Created', org: 'Apex BioPharma Labs', done: true },
-                  { stage: 'Custody Accepted', org: 'SwiftMed Distribution', done: true },
-                  { stage: 'Custody Accepted', org: 'Central ColdChain Warehouse', done: true },
-                  { stage: 'At Retailer', org: 'CareFirst Pharmacy Retail', done: true },
-                ].map((step, idx) => (
-                  <div key={step.org} className="flex items-center gap-2.5 text-xs">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">
-                      {idx + 1}
-                    </span>
-                    <span className="font-medium text-slate-800">{step.stage}</span>
-                    <span className="ml-auto truncate text-[11px] text-slate-500">{step.org}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-3 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
-                  <Link2 className="h-3.5 w-3.5" />
-                  Anchored on Blockchain
-                </span>
-                <span className="font-mono text-emerald-700">SHA-256 Merkle</span>
-              </div>
-
-              <Link
-                to="/verify"
-                className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800"
-              >
-                Try interactive demo states
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* Pipeline */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6">
         <div className="mb-8 text-center">
           <h2 className="text-xl font-semibold text-slate-900">End-to-End Custody Chain</h2>
           <p className="mt-1 text-sm text-slate-600">

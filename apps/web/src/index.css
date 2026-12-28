@@ -137,6 +137,20 @@ select.vc-select::picker-icon {
   animation: fade-up 240ms ease-out both;
 }
 
+@keyframes scan-beam {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(164px);
+  }
+}
+
+.animate-scan-beam {
+  animation: scan-beam 2.2s ease-in-out infinite;
+}
+
 @media print {
   aside,
   header,

@@ -2,63 +2,129 @@ import {
   ArrowRight,
   Camera,
   CameraOff,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
+  ClockAlert,
+  HelpCircle,
+  Link2,
+  Lock,
   QrCode,
+  ShieldAlert,
   ShieldCheck,
+  ShieldX,
+  ShoppingBag,
+  Sparkles,
+  X,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Card, Textarea } from '@/components/ui';
 import { extractQrPayload } from '@/lib/format';
 
-// Verbatim demo payloads from docs/frontend/08-fixtures-and-demo-states.md (computed with default .env.example QR_HMAC_SECRET)
-const SAMPLE_PAYLOADS = [
+// Verbatim demo payloads from docs/frontend/08-fixtures-and-demo-states.md
+const VALID_SAMPLES = [
   {
     label: 'Authentic (Anchored)',
-    detail: 'BATCH-2026-001 · At Retailer',
+    batch: 'BATCH-2026-001',
+    detail: 'At Retailer · Full 4-step journey + Merkle proof',
     payload:
       'eyJ2IjoxLCJ0IjoiU0VFREFDVElWRVFSVE9LRU4wMDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgzMTEwNDAwMH0.wq7fj7Ksg_OW266ZMUdiDHmCPQv9luMqXl_2zq8QSI0',
-    tone: 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100/70',
+    icon: CheckCircle2,
+    iconCls: 'bg-emerald-100 text-emerald-700',
+    borderCls: 'border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/40',
+    tag: 'Verified',
+    tagCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
   {
-    label: 'Authentic (Pending Anchor)',
-    detail: 'BATCH-2026-003 · anchored: null',
+    label: 'Authentic (Anchor Pending)',
+    batch: 'BATCH-2026-003',
+    detail: 'Verified locally · Queued for next on-chain anchor',
     payload:
       'eyJ2IjoxLCJ0IjoiU0VFRFVOQU5DSE9SRURRUjAwMDQiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDA0IiwiZSI6MTgzNTUxMDQwMH0.xZZuQLwxynYXWK6Xo-Tz0XOZA2no8AHon2O3__ZNBw4',
-    tone: 'border-sky-200 bg-sky-50/70 text-sky-900 hover:bg-sky-100/70',
+    icon: Link2,
+    iconCls: 'bg-sky-100 text-sky-700',
+    borderCls: 'border-sky-200 hover:border-sky-400 hover:bg-sky-50/40',
+    tag: 'Pending',
+    tagCls: 'bg-amber-50 text-amber-800 border-amber-200',
   },
   {
     label: 'Sold Terminal',
-    detail: 'BATCH-2026-006 · SOLD',
+    batch: 'BATCH-2026-006',
+    detail: 'Completed retail handoff to end consumer',
     payload:
       'eyJ2IjoxLCJ0IjoiU0VFRFNPTERRUlRPS0VOMDAwMDciLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDA3IiwiZSI6MTgzODE4ODgwMH0.Rios1ppWm0XwzuCb0ILxOq-nmGRkPqCnOPLnnb_71Zc',
-    tone: 'border-blue-200 bg-blue-50/70 text-blue-900 hover:bg-blue-100/70',
+    icon: ShoppingBag,
+    iconCls: 'bg-blue-100 text-blue-700',
+    borderCls: 'border-blue-200 hover:border-blue-400 hover:bg-blue-50/40',
+    tag: 'Sold',
+    tagCls: 'bg-blue-50 text-blue-700 border-blue-200',
   },
+];
+
+const WARNING_SAMPLES = [
   {
     label: 'Revoked / Rotated QR',
-    detail: 'reason: REVOKED',
+    batch: 'Replaced label',
+    detail: 'Blocked immediately when revoked, rotated, or recalled',
     payload:
       'eyJ2IjoxLCJ0IjoiU0VFRFJPVEFURURRUlRPS04wMDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgxMjYxNDQwMH0.GTI-VfkJec26bwDYmMO0L3sPlIKnm0L2z5a6H6sHSuo',
-    tone: 'border-rose-200 bg-rose-50/70 text-rose-900 hover:bg-rose-100/70',
+    icon: ShieldX,
+    iconCls: 'bg-rose-100 text-rose-700',
+    borderCls: 'border-rose-200 hover:border-rose-400 hover:bg-rose-50/40',
+    tag: 'REVOKED',
+    tagCls: 'bg-rose-50 text-rose-700 border-rose-200',
   },
   {
-    label: 'Expired QR',
-    detail: 'BATCH-2024-010 · reason: EXPIRED',
+    label: 'Expired QR Code',
+    batch: 'BATCH-2024-010',
+    detail: 'Past validity window · check printed package expiry',
     payload:
       'eyJ2IjoxLCJ0IjoiU0VFREVYUElSRURRUlRPS04wMDgiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDA4IiwiZSI6MTczNTY4OTYwMH0.iJaqLXkzlWFCK1jNFK8IMdYztsRFRKlPDEAmLGW0sT0',
-    tone: 'border-amber-200 bg-amber-50/70 text-amber-900 hover:bg-amber-100/70',
+    icon: ClockAlert,
+    iconCls: 'bg-amber-100 text-amber-700',
+    borderCls: 'border-amber-200 hover:border-amber-400 hover:bg-amber-50/40',
+    tag: 'EXPIRED',
+    tagCls: 'bg-amber-50 text-amber-800 border-amber-200',
   },
   {
     label: 'Tampered Signature',
-    detail: 'reason: BAD_SIGNATURE',
+    batch: 'Modified payload',
+    detail: '1 extra character fails timing-safe HMAC verification',
     payload:
       'eyJ2IjoxLCJ0IjoiU0VFREFDVElWRVFSVE9LRU4wMDEiLCJiIjoiNDQ0NDQ0NDQtNDQ0NC00NDQ0LTg0NDQtNDQ0NDQ0NDQ0NDAxIiwiZSI6MTgzMTEwNDAwMH0.wq7fj7Ksg_OW266ZMUdiDHmCPQv9luMqXl_2zq8QSI0X',
-    tone: 'border-red-200 bg-red-50/70 text-red-900 hover:bg-red-100/70',
+    icon: ShieldAlert,
+    iconCls: 'bg-red-100 text-red-700',
+    borderCls: 'border-red-200 hover:border-red-400 hover:bg-red-50/40',
+    tag: 'BAD_SIGNATURE',
+    tagCls: 'bg-red-50 text-red-700 border-red-200',
   },
   {
     label: 'Malformed Format',
-    detail: 'reason: BAD_VERSION',
+    batch: 'Invalid string',
+    detail: 'Unreadable or corrupted non-v1 QR format',
     payload: 'not-a-valid-payload',
-    tone: 'border-slate-200 bg-slate-100/80 text-slate-800 hover:bg-slate-200/70',
+    icon: HelpCircle,
+    iconCls: 'bg-slate-200 text-slate-700',
+    borderCls: 'border-slate-200 hover:border-slate-400 hover:bg-slate-100/70',
+    tag: 'BAD_VERSION',
+    tagCls: 'bg-slate-100 text-slate-700 border-slate-300',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Why do customers not need an account or login?',
+    a: 'All consumer verification actions are read-only. You scan a QR code, inspect product authenticity and origin, and view the custody journey without sharing personal data, emails, or creating a password.',
+  },
+  {
+    q: 'What does "Blockchain anchor pending" mean?',
+    a: 'Every custody event is immediately SHA-256 hash-chained inside an append-only ledger. New events wait briefly in the anchor queue until the next Merkle root is committed on-chain.',
+  },
+  {
+    q: 'What should I do if a product shows Revoked, Expired, or Bad Signature?',
+    a: 'Do not consume or distribute the item until verified. Check the printed batch number and expiry date on the physical box, and contact the retailer or manufacturer directly.',
   },
 ];
 
@@ -72,13 +138,21 @@ interface BarcodeDetectorCtor {
 
 export function VerifyEntryPage() {
   const navigate = useNavigate();
+  const [mode, setMode] = useState<'paste' | 'camera'>('paste');
   const [input, setInput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
+
+  const extracted = useMemo(() => extractQrPayload(input), [input]);
+  const looksSignedPayload = useMemo(
+    () => /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(extracted),
+    [extracted],
+  );
 
   const stopCamera = useCallback(() => {
     if (timerRef.current !== null) {
@@ -101,7 +175,7 @@ export function VerifyEntryPage() {
     const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
     if (!ctor || !navigator.mediaDevices?.getUserMedia) {
       setCameraError(
-        'Live QR camera scanning is not supported in this browser. Paste the QR link or payload below instead.',
+        'Live QR camera scanning is not supported in this browser. Switch to "Paste Link" to verify immediately.',
       );
       return;
     }
@@ -138,9 +212,30 @@ export function VerifyEntryPage() {
         }
       }, 450);
     } catch {
-      setCameraError('Camera access was denied or unavailable. Paste the QR link below instead.');
+      setCameraError('Camera access was denied or unavailable. Switch to "Paste Link" instead.');
     }
   }, [navigate, stopCamera]);
+
+  const handlePasteClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setInput(text);
+        setError(null);
+      }
+    } catch {
+      setError('Clipboard read was blocked by the browser. Paste manually with Ctrl+V / Cmd+V.');
+    }
+  };
+
+  const handleModeSwitch = (next: 'paste' | 'camera') => {
+    if (next === 'paste') {
+      stopCamera();
+    }
+    setMode(next);
+    setError(null);
+    setCameraError(null);
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -155,115 +250,398 @@ export function VerifyEntryPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2 text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
+      {/* Slim Trust Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5 text-slate-900">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
               <ShieldCheck className="h-5 w-5" />
             </span>
-            <span className="text-sm font-bold tracking-tight">VeriChain Public Verify</span>
+            <div className="leading-tight">
+              <span className="block text-sm font-bold tracking-tight">VeriChain</span>
+              <span className="hidden text-[10px] font-medium tracking-wider text-slate-500 uppercase sm:block">
+                Public Verification
+              </span>
+            </div>
           </Link>
-          <Link to="/login" className="text-xs font-medium text-slate-600 hover:text-slate-900">
-            Partner Sign In
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="text-xs font-medium text-slate-600 hover:text-slate-900">
+              Home
+            </Link>
+            <Link
+              to="/login"
+              className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Partner Sign In
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-10 space-y-6">
-        <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 border border-brand-200">
-            <QrCode className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      {/* Hero Band */}
+      <section className="bg-grid-slate relative overflow-hidden border-b border-slate-200 bg-white/80">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-brand-200/40 blur-3xl"
+        />
+        <div className="relative mx-auto max-w-3xl px-4 py-10 text-center sm:px-6 sm:py-12">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
+            <Sparkles className="h-3.5 w-3.5" />
+            No Account Required · Instant Cryptographic Check
+          </span>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Verify Product Authenticity
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            No account or login required. Scan a product QR code or paste its signed verification
-            link below.
+          <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-slate-600">
+            Scan the QR label on your packaging or paste its signed verification link to inspect
+            origin, shelf-life, custody history, and blockchain proof.
           </p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+            {[
+              { icon: Lock, text: 'HMAC-SHA256 Signed' },
+              { icon: ShieldCheck, text: 'Zero Tracking / No Cookies' },
+              { icon: Link2, text: 'Merkle Proof Backed' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <span
+                  key={item.text}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 shadow-2xs"
+                >
+                  <Icon className="h-3.5 w-3.5 text-brand-600" />
+                  {item.text}
+                </span>
+              );
+            })}
+          </div>
         </div>
+      </section>
 
-        <Card className="p-6 space-y-5">
-          {scanning ? (
-            <div className="space-y-3">
-              <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-black">
-                <video ref={videoRef} className="h-64 w-full object-cover" muted playsInline />
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-44 w-44 rounded-xl border-2 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,0.35)]" />
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={stopCamera}
-                icon={<CameraOff className="h-4 w-4" />}
-              >
-                Stop Camera
-              </Button>
-            </div>
-          ) : (
-            <Button
-              variant="outline"
-              className="w-full border-brand-200 bg-brand-50/50 text-brand-800 hover:bg-brand-50"
-              onClick={() => void startCamera()}
-              icon={<Camera className="h-4 w-4" />}
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+        {/* Main Interactive Verifier Card */}
+        <Card className="mx-auto max-w-2xl overflow-hidden border-slate-200 shadow-lg shadow-slate-200/60">
+          {/* Segmented Mode Tabs */}
+          <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50/80 p-1.5 gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleModeSwitch('paste')}
+              className={`inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-semibold transition-all sm:text-sm ${
+                mode === 'paste'
+                  ? 'bg-white text-brand-800 shadow-xs ring-1 ring-slate-200'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
-              Scan QR with Camera
-            </Button>
-          )}
-
-          {cameraError && (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              {cameraError}
-            </p>
-          )}
-
-          <div className="relative flex items-center">
-            <span className="h-px flex-1 bg-slate-200" />
-            <span className="px-3 text-xs font-medium text-slate-400 uppercase">or paste</span>
-            <span className="h-px flex-1 bg-slate-200" />
+              <ClipboardPaste className="h-4 w-4 shrink-0" />
+              <span className="sm:hidden">Paste Link</span>
+              <span className="hidden sm:inline">Paste Link or Payload</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeSwitch('camera')}
+              className={`inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-semibold transition-all sm:text-sm ${
+                mode === 'camera'
+                  ? 'bg-white text-brand-800 shadow-xs ring-1 ring-slate-200'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Camera className="h-4 w-4 shrink-0" />
+              <span className="sm:hidden">Camera Scan</span>
+              <span className="hidden sm:inline">Scan with Camera</span>
+            </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Textarea
-              id="qr-payload"
-              label="Verification URL or Signed Payload"
-              placeholder="http://localhost:3000/v/eyJ2IjoxLCJ0Ijoi..."
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                if (error) setError(null);
-              }}
-              error={error ?? undefined}
-              className="font-mono text-xs"
-            />
-            <Button type="submit" className="w-full" size="lg">
-              Verify Product
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </form>
+          <div className="p-6">
+            {mode === 'paste' ? (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="qr-payload"
+                      className="text-sm font-medium text-slate-700"
+                    >
+                      Verification URL or Signed Payload
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void handlePasteClipboard()}
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      >
+                        <ClipboardPaste className="h-3 w-3" />
+                        Paste
+                      </button>
+                      {input && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInput('');
+                            setError(null);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <X className="h-3 w-3" />
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <Textarea
+                    id="qr-payload"
+                    placeholder="https://…/v/eyJ2IjoxLCJ0Ijoi…  or paste raw signed payload"
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    error={error ?? undefined}
+                    className="min-h-[104px] font-mono text-xs"
+                  />
+                </div>
+
+                {/* Live format feedback pill */}
+                {extracted && (
+                  <div
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+                      looksSignedPayload
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-amber-200 bg-amber-50 text-amber-900'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      {looksSignedPayload ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                          Signed payload format detected — ready to verify
+                        </>
+                      ) : (
+                        <>
+                          <HelpCircle className="h-3.5 w-3.5 shrink-0" />
+                          Input does not look like a signed v1 payload — server will confirm
+                        </>
+                      )}
+                    </span>
+                  </div>
+                )}
+
+                <Button type="submit" className="w-full" size="lg">
+                  Verify Product Now
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                {scanning ? (
+                  <div className="space-y-3">
+                    <div className="relative overflow-hidden rounded-xl border-2 border-brand-500 bg-black">
+                      <video
+                        ref={videoRef}
+                        className="h-64 w-full object-cover"
+                        muted
+                        playsInline
+                      />
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <div className="relative h-44 w-44 rounded-xl border-2 border-white/85 shadow-[0_0_0_999px_rgba(0,0,0,0.45)]">
+                          <span className="animate-scan-beam absolute inset-x-1 top-1 h-0.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                        </div>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={stopCamera}
+                      icon={<CameraOff className="h-4 w-4" />}
+                    >
+                      Stop Camera
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center">
+                    <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 border border-brand-200">
+                      <QrCode className="h-7 w-7" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      Point your camera at the batch QR label
+                    </p>
+                    <p className="mt-1 max-w-xs text-xs text-slate-500">
+                      Uses your browser&apos;s built-in QR detector. Video frames never leave your
+                      device.
+                    </p>
+                    <Button
+                      className="mt-4"
+                      onClick={() => void startCamera()}
+                      icon={<Camera className="h-4 w-4" />}
+                    >
+                      Enable Camera Scanner
+                    </Button>
+                  </div>
+                )}
+
+                {cameraError && (
+                  <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+                    <span>{cameraError}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleModeSwitch('paste')}
+                      className="font-semibold underline shrink-0"
+                    >
+                      Switch to Paste Link
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </Card>
 
-        <Card className="p-6">
-          <h2 className="text-sm font-semibold text-slate-900">Sample Verification Passports</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Explore how VeriChain renders authentic, pending-anchor, sold, expired, revoked, and
-            tampered product codes.
-          </p>
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {SAMPLE_PAYLOADS.map((sample) => (
-              <Link
-                key={sample.label}
-                to={`/v/${encodeURIComponent(sample.payload)}`}
-                className={`flex items-center justify-between rounded-lg border px-3.5 py-2.5 transition-colors ${sample.tone}`}
-              >
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold">{sample.label}</p>
-                  <p className="truncate text-[11px] opacity-80">{sample.detail}</p>
+        {/* 3-Step Mini Explainer */}
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            {
+              step: '01',
+              title: 'Scan or Paste Code',
+              desc: 'Read the batch QR label or paste its full /v/… verification URL directly.',
+            },
+            {
+              step: '02',
+              title: 'Cryptographic Check',
+              desc: 'The server runs a timing-safe HMAC check, status check, and expiry check.',
+            },
+            {
+              step: '03',
+              title: 'Inspect Origin & Proof',
+              desc: 'See manufacturer origin, full custody journey, and Merkle root anchor status.',
+            },
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 font-mono text-xs font-bold text-brand-700 border border-brand-200">
+                {item.step}
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">{item.title}</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* Categorized Sample Verification Passports */}
+        <section className="space-y-5">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">Sample Verification Passports</h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Click any card to experience how VeriChain renders authentic outcomes and consumer
+              safety warnings.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-[11px] font-semibold tracking-wider text-emerald-700 uppercase">
+              Authentic &amp; Valid Outcomes
+            </p>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {VALID_SAMPLES.map((sample) => {
+                const Icon = sample.icon;
+                return (
+                  <Link
+                    key={sample.label}
+                    to={`/v/${encodeURIComponent(sample.payload)}`}
+                    className={`group flex flex-col rounded-xl border bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${sample.borderCls}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${sample.iconCls}`}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${sample.tagCls}`}
+                      >
+                        {sample.tag}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-brand-800">
+                      {sample.label}
+                    </h3>
+                    <p className="mt-0.5 font-mono text-[11px] text-slate-500">{sample.batch}</p>
+                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{sample.detail}</p>
+                    <span className="mt-auto pt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
+                      Inspect passport
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-[11px] font-semibold tracking-wider text-rose-700 uppercase">
+              Negative &amp; Safety Warning States
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {WARNING_SAMPLES.map((sample) => {
+                const Icon = sample.icon;
+                return (
+                  <Link
+                    key={sample.label}
+                    to={`/v/${encodeURIComponent(sample.payload)}`}
+                    className={`group flex flex-col rounded-xl border bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${sample.borderCls}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${sample.iconCls}`}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${sample.tagCls}`}
+                      >
+                        {sample.tag}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-sm font-semibold text-slate-900">{sample.label}</h3>
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">{sample.batch}</p>
+                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{sample.detail}</p>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Consumer FAQ Accordion */}
+        <Card className="overflow-hidden">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h2 className="text-sm font-semibold text-slate-900">Frequently Asked Questions</h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {FAQS.map((faq, idx) => {
+              const open = openFaq === idx;
+              return (
+                <div key={faq.q}>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpenFaq(open ? null : idx)}
+                    className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left text-sm font-medium text-slate-800 hover:bg-slate-50"
+                  >
+                    <span>{faq.q}</span>
+                    {open ? (
+                      <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+                    )}
+                  </button>
+                  {open && (
+                    <p className="px-5 pb-4 text-xs leading-relaxed text-slate-600">{faq.a}</p>
+                  )}
                 </div>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
-              </Link>
-            ))}
+              );
+            })}
           </div>
         </Card>
       </main>
