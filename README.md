@@ -25,6 +25,40 @@ Business data stays fast and private in **PostgreSQL 16** (append-only tables pr
 
 ---
 
+## Application Screenshots
+
+Live captures from [https://blockchainteama.vercel.app](https://blockchainteama.vercel.app) — see all 14 screens in [docs/screenshots/](docs/screenshots/README.md).
+
+### Public Landing & Customer Verification (No Login Required)
+
+| Landing Page | Public Verify Hub (`/verify`) |
+| :---: | :---: |
+| ![Landing Page](docs/screenshots/01-landing.png) | ![Verify Hub](docs/screenshots/02-verify-hub.png) |
+
+| Authentic Verified Passport | Safety Recall Warning (`RECALLED`) | Tampered Signature (`BAD_SIGNATURE`) |
+| :---: | :---: | :---: |
+| ![Authentic Passport](docs/screenshots/03-verify-authentic.png) | ![Recalled Batch](docs/screenshots/04-verify-recalled.png) | ![Tampered Signature](docs/screenshots/05-verify-tampered.png) |
+
+### Role-Scoped Consoles, QR Labels & Cryptographic Proofs
+
+| Partner Sign In | Manufacturer Dashboard |
+| :---: | :---: |
+| ![Partner Sign In](docs/screenshots/06-login.png) | ![Manufacturer Dashboard](docs/screenshots/07-manufacturer-dashboard.png) |
+
+| Product Registry | Signed Batch QR Label |
+| :---: | :---: |
+| ![Product Registry](docs/screenshots/08-products.png) | ![Batch QR Label](docs/screenshots/09-batch-qr.png) |
+
+| Ledger Verify & Merkle Proof | Retailer Dashboard |
+| :---: | :---: |
+| ![Ledger Proof](docs/screenshots/10-batch-ledger-proof.png) | ![Retailer Dashboard](docs/screenshots/11-retailer-dashboard.png) |
+
+| Admin Oversight (Audits & Anchors) | Mobile Public Verify (`390×844`) | Mobile Passport (`390×844`) |
+| :---: | :---: | :---: |
+| ![Admin Oversight](docs/screenshots/12-admin-oversight.png) | ![Mobile Verify](docs/screenshots/13-mobile-verify.png) | ![Mobile Passport](docs/screenshots/14-mobile-authentic.png) |
+
+---
+
 ## Key Features
 
 - **Product & Batch Registry (`MANUFACTURER`):** Register products with human-readable `productCode` (`PRD-{8 alnum}`), create batches with manufacturing/expiry dates and quantities, edit batches pre-transfer, and upload product photos (S3 / MinIO with magic-byte MIME validation).
@@ -340,6 +374,9 @@ node -e "const c=require('crypto'); for(const k of ['JWT_ACCESS_SECRET','JWT_REF
 
 ## Documentation
 
+- **[docs/use-cases.md](docs/use-cases.md)** — Actor diagram & detailed use-case catalog (`UC-01`–`UC-12`)
+- **[docs/security-and-testing.md](docs/security-and-testing.md)** — STRIDE threat model, verified test matrix & production roadmap
+- **[docs/screenshots/](docs/screenshots/README.md)** — Full gallery of 14 live application screenshots
 - [docs/srs-alignment.md](docs/srs-alignment.md) — Documented deviations & additions vs. SRS v1.0 (viva defense)
 - [docs/architecture.md](docs/architecture.md) — Module architecture, trust boundaries, and threat model
 - [docs/api.md](docs/api.md) — REST API endpoint reference, error codes, auth/CSRF/idempotency
