@@ -105,7 +105,7 @@ export function LandingCarousel() {
 
   return (
     <div
-      className="mx-auto w-full outline-none"
+      className="relative w-full overflow-hidden bg-slate-950 outline-none"
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
@@ -119,42 +119,42 @@ export function LandingCarousel() {
         if (e.key === 'ArrowLeft') prev();
       }}
     >
-      {/* Main Sliding Image Viewport */}
-      <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-900 shadow-xl shadow-slate-300/50">
-        <div
-          className="flex transition-transform duration-700 ease-out"
-          style={{ transform: `translateX(-${index * 100}%)` }}
-        >
-          {SLIDES.map((slide) => {
-            const Icon = slide.icon;
-            return (
+      {/* Full-Bleed Edge-to-Edge Sliding Viewport */}
+      <div
+        className="flex transition-transform duration-700 ease-out"
+        style={{ transform: `translateX(-${index * 100}%)` }}
+      >
+        {SLIDES.map((slide) => {
+          const Icon = slide.icon;
+          return (
+            <div
+              key={slide.id}
+              className="relative h-[240px] w-full shrink-0 sm:h-[320px] lg:h-[390px]"
+            >
+              <img
+                src={slide.image}
+                alt={slide.alt}
+                className="h-full w-full object-cover object-center"
+              />
+              {/* Directional scrim for strong white legibility */}
               <div
-                key={slide.id}
-                className="relative h-[250px] w-full shrink-0 sm:h-[320px] lg:h-[360px]"
-              >
-                <img
-                  src={slide.image}
-                  alt={slide.alt}
-                  className="h-full w-full object-cover object-center"
-                />
-                {/* Rich directional scrim for crisp white caption legibility */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-r from-slate-950/55 via-transparent to-transparent"
-                />
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/15"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/20 to-transparent"
+              />
 
-                {/* Caption Overlay */}
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8">
-                  <div className="max-w-xl space-y-1.5 sm:space-y-2 text-white">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase backdrop-blur-sm">
+              {/* Caption aligned cleanly inside page grid */}
+              <div className="absolute inset-x-0 bottom-0">
+                <div className="mx-auto max-w-7xl px-5 pb-6 sm:px-8 sm:pb-9 lg:px-10">
+                  <div className="max-w-xl space-y-2 text-white">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/40 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase backdrop-blur-sm">
                       <Icon className="h-3.5 w-3.5 text-emerald-300" />
                       Stage {slide.stageNum} · {slide.label}
                     </span>
-                    <h2 className="text-xl font-bold tracking-tight sm:text-3xl leading-tight">
+                    <h2 className="text-xl font-bold tracking-tight sm:text-3xl leading-tight drop-shadow-sm">
                       {slide.headline}
                     </h2>
                     <p className="hidden text-sm leading-relaxed text-slate-100/90 sm:block">
@@ -163,65 +163,66 @@ export function LandingCarousel() {
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
+      </div>
 
-        {/* Left / Right Controls */}
+      {/* Left / Right Controls */}
+      <button
+        type="button"
+        onClick={prev}
+        aria-label="Previous stage"
+        className="absolute top-1/2 left-3 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/65 sm:left-5"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+      <button
+        type="button"
+        onClick={next}
+        aria-label="Next stage"
+        className="absolute top-1/2 right-3 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/65 sm:right-5"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
+
+      {/* Top-Right Counter & Pause */}
+      <div className="absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-5">
+        <span className="rounded-full border border-white/20 bg-black/40 px-2.5 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-sm tabular-nums">
+          {index + 1} / {SLIDES.length}
+        </span>
         <button
           type="button"
-          onClick={prev}
-          aria-label="Previous stage"
-          className="absolute top-1/2 left-3 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-sm transition-all hover:bg-black/60 sm:left-4"
+          onClick={() => setPaused((p) => !p)}
+          aria-label={paused ? 'Resume slideshow' : 'Pause slideshow'}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/65"
         >
-          <ChevronLeft className="h-5 w-5" />
+          {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
         </button>
-        <button
-          type="button"
-          onClick={next}
-          aria-label="Next stage"
-          className="absolute top-1/2 right-3 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-sm transition-all hover:bg-black/60 sm:right-4"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
+      </div>
 
-        {/* Top-Right Pause & Counter */}
-        <div className="absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4">
-          <span className="rounded-full border border-white/20 bg-black/35 px-2.5 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-sm tabular-nums">
-            {index + 1} / {SLIDES.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? 'Resume slideshow' : 'Pause slideshow'}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
-          >
-            {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-          </button>
-        </div>
-        {/* Subtle Inside-Frame Dots (bottom-right) */}
-        <div
-          className="absolute right-5 bottom-5 flex items-center gap-1.5 sm:right-7 sm:bottom-7"
-          role="tablist"
-          aria-label="Choose supply chain stage"
-        >
-          {SLIDES.map((slide, i) => {
-            const active = i === index;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={`Slide ${i + 1}: ${slide.label}`}
-                onClick={() => setIndex(i)}
-                className={`h-2 rounded-full transition-all ${
-                  active ? 'w-6 bg-emerald-400 shadow-sm' : 'w-2 bg-white/50 hover:bg-white/80'
-                }`}
-              />
-            );
-          })}
-        </div>
+      {/* Inside-Frame Progress Dots */}
+      <div
+        className="absolute right-5 bottom-6 flex items-center gap-1.5 sm:right-8 sm:bottom-9 lg:right-10"
+        role="tablist"
+        aria-label="Choose supply chain stage"
+      >
+        {SLIDES.map((slide, i) => {
+          const active = i === index;
+          return (
+            <button
+              key={slide.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={`Slide ${i + 1}: ${slide.label}`}
+              onClick={() => setIndex(i)}
+              className={`h-2 rounded-full transition-all ${
+                active ? 'w-7 bg-emerald-400 shadow-sm' : 'w-2 bg-white/50 hover:bg-white/85'
+              }`}
+            />
+          );
+        })}
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronRight,
   Factory,
   Lock,
   QrCode,
@@ -16,34 +15,67 @@ import { useAuth } from '@/context/AuthContext';
 
 const PIPELINE = [
   {
+    step: '01',
     label: 'Manufacturer',
-    detail: 'Registers product & genesis hash',
+    detail: 'Registers product SKUs, manufacturing dates, and genesis custody hash.',
     icon: Factory,
-    cls: 'text-teal-700 bg-teal-50 border-teal-200',
+    topBorder: 'border-t-teal-600',
+    iconBg: 'bg-teal-600 text-white',
+    pill: 'text-teal-700 bg-teal-50 border-teal-200',
   },
   {
+    step: '02',
     label: 'Distributor',
-    detail: 'Accepts signed custody handoff',
+    detail: 'Accepts signed custody handoffs within live transfer TTL windows.',
     icon: Truck,
-    cls: 'text-amber-700 bg-amber-50 border-amber-200',
+    topBorder: 'border-t-amber-500',
+    iconBg: 'bg-amber-500 text-white',
+    pill: 'text-amber-800 bg-amber-50 border-amber-200',
   },
   {
+    step: '03',
     label: 'Warehouse',
-    detail: 'Logs storage & cold-chain events',
+    detail: 'Logs cold-chain receipts and storage milestones onto the ledger.',
     icon: Warehouse,
-    cls: 'text-indigo-700 bg-indigo-50 border-indigo-200',
+    topBorder: 'border-t-indigo-600',
+    iconBg: 'bg-indigo-600 text-white',
+    pill: 'text-indigo-700 bg-indigo-50 border-indigo-200',
   },
   {
+    step: '04',
     label: 'Retailer',
-    detail: 'Sells verified batch to consumer',
+    detail: 'Confirms stock authenticity and marks terminal retail handoff.',
     icon: Store,
-    cls: 'text-sky-700 bg-sky-50 border-sky-200',
+    topBorder: 'border-t-sky-600',
+    iconBg: 'bg-sky-600 text-white',
+    pill: 'text-sky-700 bg-sky-50 border-sky-200',
   },
   {
+    step: '05',
     label: 'Customer',
-    detail: 'Scans QR — no login required',
+    detail: 'Scans the batch QR code to verify origin — zero account required.',
     icon: QrCode,
-    cls: 'text-brand-700 bg-brand-50 border-brand-200',
+    topBorder: 'border-t-emerald-600',
+    iconBg: 'bg-emerald-600 text-white',
+    pill: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+  },
+];
+
+const PILLARS = [
+  {
+    icon: Lock,
+    title: 'Tamper-Evident Append-Only Ledger',
+    desc: 'Database triggers block UPDATE and DELETE on custody events. Recomputing the SHA-256 chain instantly exposes any altered record.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Public Proof Without Personal Data',
+    desc: 'Customers verify origin, dates, journey, and blockchain anchors through a strict whitelist — no account, no cookies, no UUIDs.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'HMAC-Signed Batch QR Labels',
+    desc: 'Timing-safe signature verification rejects forged, expired, rotated, or revoked QR codes immediately on scan.',
   },
 ];
 
@@ -61,9 +93,9 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Bar */}
+      {/* Slim Sticky Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-5 sm:px-8 lg:px-10">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
               <ShieldCheck className="h-5 w-5" />
@@ -89,124 +121,112 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Full-Width Supply Chain Stage Image Carousel ABOVE Hero Headline */}
-      <section className="bg-grid-slate relative border-b border-slate-200 bg-white/85">
-        <div className="mx-auto max-w-[1440px] px-3 pt-4 pb-10 sm:px-6 sm:pt-4 sm:pb-12 space-y-6">
-          <LandingCarousel />
+      {/* Full-Bleed Sliding Photo Carousel */}
+      <LandingCarousel />
 
-          {/* Centered Hero Headline & CTAs */}
-          <div className="mx-auto max-w-3xl text-center space-y-3.5">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[44px] leading-[1.12]">
+      {/* Balanced Full-Width Action Band (Headline Left, CTAs Right — Above the Fold!) */}
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-7 sm:px-8 sm:py-8 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+          <div className="max-w-2xl space-y-2">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-[34px] leading-tight">
               Verify every batch from factory floor to customer hand.
             </h1>
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="text-sm leading-relaxed text-slate-600 sm:text-[15px]">
               Supply-chain partners record append-only, SHA-256 hash-chained custody transfers
-              anchored via Merkle roots to Polygon Amoy. Customers verify authenticity instantly
-              with zero account or login required.
+              anchored to Polygon Amoy. Customers verify authenticity instantly with no login.
             </p>
+          </div>
 
-            <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row">
-              <Link
-                to="/verify"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
-              >
-                <QrCode className="h-4.5 w-4.5 shrink-0" />
-                Verify a Product (No Login Required)
-              </Link>
-              <Link
-                to={secondaryTo}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50"
-              >
-                {secondaryLabel}
-                <ArrowRight className="h-4 w-4 shrink-0" />
-              </Link>
-            </div>
-            <p className="text-xs text-slate-500">
-              Supply chain partner joining?{' '}
-              <Link to="/register" className="font-semibold text-brand-700 hover:underline">
-                Register your organization
-              </Link>
-            </p>
+          <div className="flex flex-col gap-2.5 shrink-0 sm:flex-row sm:items-center lg:flex-col lg:items-stretch xl:flex-row xl:items-center">
+            <Link
+              to="/verify"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 whitespace-nowrap"
+            >
+              <QrCode className="h-4.5 w-4.5 shrink-0" />
+              Verify a Product (No Login)
+            </Link>
+            <Link
+              to={secondaryTo}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 whitespace-nowrap"
+            >
+              {secondaryLabel}
+              <ArrowRight className="h-4 w-4 shrink-0" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Pipeline */}
-      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6">
-        <div className="mb-8 text-center">
-          <h2 className="text-xl font-semibold text-slate-900">End-to-End Custody Chain</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Every handoff is signed, sequenced, and independently verifiable against an anchored
-            Merkle root.
-          </p>
+      {/* End-to-End Custody Chain Cards */}
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
+        <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              End-to-End Custody Chain
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Every handoff is signed, sequenced, and verifiable against an anchored Merkle root.
+            </p>
+          </div>
+          <Link
+            to="/register"
+            className="text-xs font-semibold text-brand-700 hover:underline whitespace-nowrap"
+          >
+            New partner? Register organization →
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {PIPELINE.map((step, i) => {
-            const Icon = step.icon;
-            const isLast = i === PIPELINE.length - 1;
+          {PIPELINE.map((item) => {
+            const Icon = item.icon;
             return (
-              <div key={step.label} className="relative flex items-stretch">
-                <div className="flex flex-1 flex-col items-start rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-shadow hover:shadow-md">
+              <div
+                key={item.label}
+                className={`flex flex-col rounded-xl border border-slate-200 border-t-4 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${item.topBorder}`}
+              >
+                <div className="mb-4 flex items-center justify-between">
                   <span
-                    className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg border ${step.cls}`}
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-xs ${item.iconBg}`}
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                    Stage {i + 1}
+                  <span
+                    className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${item.pill}`}
+                  >
+                    {item.step}
                   </span>
-                  <h3 className="mt-0.5 text-sm font-semibold text-slate-900">{step.label}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{step.detail}</p>
                 </div>
-                {!isLast && (
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="hidden h-5 w-5 shrink-0 self-center text-slate-300 lg:mx-[-10px] lg:z-10 lg:block lg:rounded-full lg:bg-slate-50"
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Trust pillars */}
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {[
-            {
-              icon: Lock,
-              title: 'Tamper-Evident Append-Only Ledger',
-              desc: 'Database triggers block UPDATE/DELETE on custody events. Recomputing the SHA-256 chain exposes any altered record.',
-            },
-            {
-              icon: CheckCircle2,
-              title: 'Public Proof Without PII',
-              desc: 'Customers verify origin, dates, journey, and blockchain anchors through a strict whitelist — no account, no cookies, no UUIDs.',
-            },
-            {
-              icon: ShieldCheck,
-              title: 'HMAC-Signed Batch QR Labels',
-              desc: 'Timing-safe signature verification rejects forged, expired, rotated, or revoked QR codes immediately on scan.',
-            },
-          ].map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={pillar.title}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
-              >
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-3 text-sm font-semibold text-slate-900">{pillar.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{pillar.desc}</p>
+                <h3 className="text-sm font-bold text-slate-900">{item.label}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.detail}</p>
               </div>
             );
           })}
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+      {/* High-Contrast Dark Trust & Integrity Band */}
+      <section className="bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 text-white">
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition-colors hover:bg-white/10"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-sm font-bold text-white">{pillar.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">{pillar.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-white/10 bg-slate-950 py-5 text-center text-xs text-slate-400">
         VeriChain — Blockchain-Based Supply Chain Tracking System (SRS v1.0)
       </footer>
     </div>
