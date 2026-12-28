@@ -270,7 +270,10 @@ export class LedgerService {
       blockNumber: targetEntry.anchor.blockNumber,
       chainId: targetEntry.anchor.chainId,
       contractAddr: targetEntry.anchor.contractAddr,
-      polygonScanUrl: this.anchorTransport.getPolygonScanUrl(targetEntry.anchor.txHash),
+      polygonScanUrl:
+        targetEntry.anchor.chainId === this.anchorTransport.chainId
+          ? this.anchorTransport.getPolygonScanUrl(targetEntry.anchor.txHash)
+          : null,
       anchoredAt: targetEntry.anchor.anchoredAt?.toISOString() ?? null,
     };
   }

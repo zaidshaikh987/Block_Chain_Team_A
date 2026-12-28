@@ -475,7 +475,10 @@ export class QrService {
         ? {
             merkleRoot: `0x${anchoredEntry.merkleRoot.replace(/^0x/i, '')}`,
             txHash: anchoredEntry.txHash ?? '',
-            polygonScanUrl: this.anchorTransport.getPolygonScanUrl(anchoredEntry.txHash),
+            polygonScanUrl:
+              anchoredEntry.chainId === this.anchorTransport.chainId
+                ? this.anchorTransport.getPolygonScanUrl(anchoredEntry.txHash)
+                : null,
           }
         : null,
       scans: qrRecord.scanCount + 1,
