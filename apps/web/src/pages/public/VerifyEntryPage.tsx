@@ -245,10 +245,10 @@ export function VerifyEntryPage() {
         </Card>
 
         <Card className="p-6">
-          <h2 className="text-sm font-semibold text-slate-900">Try Demo Verification States</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Sample Verification Passports</h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Sample payloads from the seeded demo fixtures (requires backend running with seed data or
-            Prism mock).
+            Explore how VeriChain renders authentic, pending-anchor, sold, expired, revoked, and
+            tampered product codes.
           </p>
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {SAMPLE_PAYLOADS.map((sample) => (

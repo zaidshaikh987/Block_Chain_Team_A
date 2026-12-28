@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import { QrPreviewCard } from '@/components/QrPreviewCard';
+import { StageStepper } from '@/components/StageStepper';
 import { CustodyTimeline } from '@/components/Timeline';
 import {
   Badge,
@@ -401,8 +402,10 @@ export function BatchDetailPage() {
         </Card>
       ) : batch ? (
         <>
+          <StageStepper stage={batch.stage} status={batch.status} className="no-print" />
+
           {/* Tabs */}
-          <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
+          <div className="no-print flex gap-1 overflow-x-auto border-b border-slate-200">
             {(
               [
                 { id: 'overview', label: 'Overview & Actions', icon: ClipboardCheck },

@@ -58,6 +58,18 @@
   button:disabled {
     cursor: not-allowed;
   }
+
+  select.vc-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+  }
+
+  select.vc-select::-ms-expand,
+  select.vc-select::picker-icon {
+    display: none;
+  }
 }
 
 /* Subtle custom scrollbars for code/tables/sidebar */
@@ -122,4 +134,20 @@
 
 .animate-fade-up {
   animation: fade-up 240ms ease-out both;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
 }

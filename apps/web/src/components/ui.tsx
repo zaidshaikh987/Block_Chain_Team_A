@@ -10,6 +10,7 @@ import {
   AlertOctagon,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -347,19 +348,25 @@ export function Select({
   hint?: string;
 }) {
   const select = (
-    <select
-      id={id}
-      aria-invalid={Boolean(error)}
-      className={cn(
-        INPUT_BASE,
-        'h-10 pr-8 whitespace-nowrap',
-        error && 'border-red-400 bg-red-50/30',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </select>
+    <div className="relative overflow-hidden rounded-lg">
+      <select
+        id={id}
+        aria-invalid={Boolean(error)}
+        className={cn(
+          INPUT_BASE,
+          'vc-select h-10 appearance-none bg-white pr-9 leading-5 cursor-pointer',
+          error && 'border-red-400 bg-red-50/30',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+      />
+    </div>
   );
   if (!label) return select;
   return (
@@ -443,7 +450,7 @@ export function CopyButton({
       onClick={() => void onCopy()}
       title={copied ? 'Copied!' : label}
       className={cn(
-        'focus-ring inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900',
+        'focus-ring inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900',
         copied && 'border-emerald-300 bg-emerald-50 text-emerald-700',
         className,
       )}

@@ -14,9 +14,15 @@ import {
   Boxes,
   X,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import {
+  api,
+  type OrganizationRecord,
+  type Paginated,
+  type TransferRecord,
+} from '@/lib/api';
 import { ORG_TYPE_META } from '@/lib/format';
 import { cn } from './ui';
 
@@ -33,6 +39,7 @@ interface NavItem {
   label: string;
   to: string;
   icon: typeof LayoutDashboard;
+  badge?: number;
   match?: (pathname: string, search: string) => boolean;
 }
 
@@ -41,11 +48,43 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [incomingCount, setIncomingCount] = useState<number>(0);
+  const [pendingOrgCount, setPendingOrgCount] = useState<number>(0);
+
+  const isAdmin = user?.role === 'ADMIN';
+  const isManufacturer = user?.role === 'MANUFACTURER';
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    (async () => {
+      try {
+        if (isAdmin) {
+          const res = (await api.organizations.list({
+            status: 'PENDING',
+            page: 1,
+            limit: 1,
+          })) as Paginated<OrganizationRecord>;
+          if (active) setPendingOrgCount(res.meta.total);
+        } else if (!isManufacturer) {
+          const res = (await api.custody.listTransfers({
+            incoming: true,
+            status: 'PENDING',
+            page: 1,
+            limit: 1,
+          })) as Paginated<TransferRecord>;
+          if (active) setIncomingCount(res.meta.total);
+        }
+      } catch {
+        // Non-blocking badge count fetch
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, isManufacturer, location.pathname, user]);
 
   if (!user) return null;
-
-  const isAdmin = user.role === 'ADMIN';
-  const isManufacturer = user.role === 'MANUFACTURER';
 
   const coreNav: NavItem[] = [
     { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
@@ -60,6 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: 'Incoming Transfers',
       to: '/transfers?tab=incoming',
       icon: Inbox,
+      badge: incomingCount > 0 ? incomingCount : undefined,
       match: (pathname, search) =>
         pathname === '/transfers' && (!search || search.includes('tab=incoming')),
     });
@@ -78,7 +118,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const adminNav: NavItem[] = isAdmin
     ? [
-        { label: 'Organizations', to: '/admin/organizations', icon: Building2 },
+        {
+          label: 'Organizations',
+          to: '/admin/organizations',
+          icon: Building2,
+          badge: pendingOrgCount > 0 ? pendingOrgCount : undefined,
+        },
         { label: 'Oversight & Anchors', to: '/admin/oversight', icon: ClipboardList },
       ]
     : [];
@@ -117,7 +162,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           }}
         >
           <Icon className="h-4.5 w-4.5 shrink-0" />
-          <span className="truncate">{item.label}</span>
+          <span className="flex-1 truncate">{item.label}</span>
+          {item.badge !== undefined && (
+            <span className="ml-auto inline-flex min-w-[20px] items-center justify-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+              {item.badge}
+            </span>
+          )}
         </NavLink>
       );
     });

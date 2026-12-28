@@ -143,17 +143,15 @@ export function BatchesListPage() {
       ) : data && data.data.length > 0 ? (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
+            <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                 <tr>
-                  <th className="px-3.5 py-2.5">Batch #</th>
-                  <th className="px-3.5 py-2.5">Product</th>
-                  <th className="px-3.5 py-2.5">Holder</th>
-                  <th className="px-3.5 py-2.5">Stage</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5">Expiry</th>
-                  <th className="px-3.5 py-2.5 text-center">Scans</th>
-                  <th className="px-3.5 py-2.5 text-right">Action</th>
+                  <th className="px-4 py-2.5">Batch &amp; Product</th>
+                  <th className="px-3 py-2.5">Current Holder</th>
+                  <th className="px-3 py-2.5">Stage &amp; Status</th>
+                  <th className="px-3 py-2.5">Expiry</th>
+                  <th className="px-3 py-2.5 text-center">Scans</th>
+                  <th className="px-4 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -168,29 +166,35 @@ export function BatchesListPage() {
                         batch.status === 'RECALLED' ? 'bg-red-50/35' : ''
                       }`}
                     >
-                      <td className="px-3.5 py-3 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
-                        {batch.batchNumber}
-                      </td>
-                      <td className="px-3.5 py-3 max-w-[180px]">
-                        <p className="truncate text-xs font-medium text-slate-900">
+                      <td className="px-4 py-3 max-w-[230px]">
+                        <Link
+                          to={`/batches/${batch.id}`}
+                          className="font-mono text-xs font-semibold text-slate-900 hover:text-brand-700 hover:underline whitespace-nowrap"
+                        >
+                          {batch.batchNumber}
+                        </Link>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500">
                           {batch.product?.name ?? '—'}
+                          {batch.product?.productCode ? ` · ${batch.product.productCode}` : ''}
                         </p>
-                        {batch.product?.productCode && (
-                          <p className="font-mono text-[10px] text-slate-500">
-                            {batch.product.productCode}
+                      </td>
+                      <td className="px-3 py-3 max-w-[175px]">
+                        <p className="truncate font-medium text-slate-800">
+                          {batch.currentHolder?.name ?? '—'}
+                        </p>
+                        {batch.currentHolder?.type && (
+                          <p className="text-[11px] text-slate-500 capitalize">
+                            {batch.currentHolder.type.toLowerCase()}
                           </p>
                         )}
                       </td>
-                      <td className="px-3.5 py-3 max-w-[150px] truncate text-xs text-slate-700">
-                        {batch.currentHolder?.name ?? '—'}
+                      <td className="px-3 py-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StatusPill status={batch.status} className="text-[11px] px-2 py-0.5" />
+                          <StageBadge stage={batch.stage} className="text-[11px] px-1.5 py-0.5" />
+                        </div>
                       </td>
-                      <td className="px-3.5 py-3">
-                        <StageBadge stage={batch.stage} className="text-[11px]" />
-                      </td>
-                      <td className="px-3.5 py-3">
-                        <StatusPill status={batch.status} className="text-[11px]" />
-                      </td>
-                      <td className="px-3.5 py-3 text-xs whitespace-nowrap">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <span
                           className={
                             expired
@@ -202,14 +206,19 @@ export function BatchesListPage() {
                         >
                           {formatDate(batch.expiryDate)}
                         </span>
+                        {expired && (
+                          <span className="ml-1.5 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700">
+                            Expired
+                          </span>
+                        )}
                       </td>
-                      <td className="px-3.5 py-3 text-center text-xs text-slate-600">
+                      <td className="px-3 py-3 text-center font-medium text-slate-700">
                         {qr ? qr.scanCount : 0}
                       </td>
-                      <td className="px-3.5 py-3 text-right whitespace-nowrap">
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Link
                           to={`/batches/${batch.id}`}
-                          className="text-xs font-semibold text-brand-700 hover:underline"
+                          className="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-brand-700 hover:border-brand-300 hover:bg-brand-50"
                         >
                           Manage →
                         </Link>

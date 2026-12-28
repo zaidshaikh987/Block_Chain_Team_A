@@ -2,6 +2,7 @@ import { ERROR_CODES } from '@supply-chain/contracts';
 import {
   Download,
   ExternalLink,
+  Printer,
   QrCode,
   RefreshCw,
   ShieldOff,
@@ -254,7 +255,7 @@ export function QrPreviewCard({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="no-print flex flex-wrap items-center gap-2 pt-1">
             {!revoked && !isRecalled && (
               <>
                 <Button
@@ -272,6 +273,14 @@ export function QrPreviewCard({
                   onClick={() => void downloadFormat('svg')}
                 >
                   Download SVG
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={<Printer className="h-3.5 w-3.5" />}
+                  onClick={() => window.print()}
+                >
+                  Print Label
                 </Button>
                 {payload && (
                   <a

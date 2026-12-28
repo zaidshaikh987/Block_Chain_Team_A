@@ -294,6 +294,15 @@ export function TransfersPage() {
                     </div>
 
                     {tr.note && <p className="text-xs text-slate-500 italic">&ldquo;{tr.note}&rdquo;</p>}
+
+                    <div className="pt-0.5">
+                      <Link
+                        to={`/batches/${tr.batchId}?tab=timeline`}
+                        className="text-[11px] font-medium text-brand-700 hover:underline"
+                      >
+                        Inspect batch &amp; custody timeline →
+                      </Link>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">

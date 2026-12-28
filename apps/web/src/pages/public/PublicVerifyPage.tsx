@@ -105,10 +105,13 @@ export function PublicVerifyPage() {
   return (
     <div className="min-h-screen bg-slate-50 pb-12">
       {/* Slim unauthenticated header — zero cookies, zero session UI */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="no-print border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
-          <Link to="/verify" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
-            <ArrowLeft className="h-3.5 w-3.5" />
+          <Link
+            to="/verify"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 -ml-2 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          >
+            <ArrowLeft className="h-4 w-4" />
             Scan another
           </Link>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-tight text-slate-900">
@@ -435,15 +438,24 @@ export function PublicVerifyPage() {
               )
             )}
 
-            {/* 8. SCAN COUNTER */}
+            {/* 8. SCAN COUNTER & PRINT */}
             {data.authentic && (
-              <div className="space-y-2 text-center pt-1">
-                <p className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 shadow-xs">
-                  <Eye className="h-3.5 w-3.5 text-slate-400" />
-                  {data.scans === 0
-                    ? 'Not scanned yet — 0 scans.'
-                    : `Scanned ${data.scans} ${data.scans === 1 ? 'time' : 'times'}`}
-                </p>
+              <div className="space-y-2.5 text-center pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <p className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 shadow-xs">
+                    <Eye className="h-3.5 w-3.5 text-slate-400" />
+                    {data.scans === 0
+                      ? 'Not scanned yet — 0 scans.'
+                      : `Scanned ${data.scans} ${data.scans === 1 ? 'time' : 'times'}`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="no-print inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-xs hover:bg-slate-50 hover:text-slate-900"
+                  >
+                    Print Certificate
+                  </button>
+                </div>
                 {data.scans > 100 && (
                   <p className="text-xs text-amber-800">
                     Multiple scans detected? Ensure you are holding the original sealed packaging.

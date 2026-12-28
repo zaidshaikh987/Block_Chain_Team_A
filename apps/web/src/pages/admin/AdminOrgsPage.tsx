@@ -156,40 +156,40 @@ export function AdminOrgsPage() {
         </Card>
       ) : data && data.data.length > 0 ? (
         <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
+          <div className="overflow-x-auto lg:overflow-x-visible">
+            <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                 <tr>
-                  <th className="px-3.5 py-2.5">Organization</th>
-                  <th className="px-3.5 py-2.5">Type</th>
-                  <th className="px-3.5 py-2.5">Status</th>
-                  <th className="px-3.5 py-2.5">Country</th>
-                  <th className="px-3.5 py-2.5">Counts</th>
-                  <th className="px-3.5 py-2.5 text-right">Actions</th>
+                  <th className="px-4 py-2.5">Organization</th>
+                  <th className="px-3 py-2.5">Type</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5">Country</th>
+                  <th className="px-3 py-2.5">Counts</th>
+                  <th className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.data.map((org) => (
                   <tr key={org.id} className="hover:bg-slate-50/80">
-                    <td className="px-3.5 py-3 max-w-[200px]">
+                    <td className="px-4 py-3 max-w-[200px]">
                       <p className="truncate text-xs font-semibold text-slate-900">{org.name}</p>
                       <p className="truncate text-[11px] text-slate-500">{org.email}</p>
                     </td>
-                    <td className="px-3.5 py-3">
+                    <td className="px-3 py-3">
                       <OrgTypeBadge type={org.type} />
                     </td>
-                    <td className="px-3.5 py-3">
+                    <td className="px-3 py-3">
                       <OrgStatusBadge status={org.status} />
                     </td>
-                    <td className="px-3.5 py-3 text-xs text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-3 text-xs text-slate-600 whitespace-nowrap">
                       {formatCountry(org.country)}
                     </td>
-                    <td className="px-3.5 py-3 text-xs text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-3 text-xs text-slate-600 whitespace-nowrap">
                       {org._count
                         ? `${org._count.users}u · ${org._count.heldBatches}b`
                         : '—'}
                     </td>
-                    <td className="px-3.5 py-3 whitespace-nowrap">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         {org.status !== 'APPROVED' && (
                           <Button
